@@ -2,210 +2,361 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>🍿 Movie Night</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Movie Night</title>
+<meta name="theme-color" content="#0b0a0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Mr+Dafoe&family=VT323&display=swap">
 <style>
-  :root{--bg:#14101f;--card:#1f1930;--card2:#2a2240;--txt:#f3eefc;--mut:#a59cbf;--acc:#ffb703;--pink:#ff4d8d;--green:#3ddc97;--red:#ff5d5d;--blue:#6ec3ff;--r:14px}
+  :root{--paper:#f3f0ee;--card:#fbf9f8;--purple:#4b2a86;--script:#5b2b9e;--red:#e2412b;--red-dk:#b8301c;--lilac:#c8b4ec;--mauve:#57465a;--ink:#3a2e3d;--grey:#4f4752;--osd:#7dff9a}
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at 20% -10%,#3a1f5c 0,var(--bg) 55%);color:var(--txt);min-height:100vh}
-  header{padding:18px 16px 8px;max-width:820px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-  h1{margin:0;font-size:1.6rem;letter-spacing:.5px}
-  h1 span{color:var(--acc)}
-  main{max-width:820px;margin:auto;padding:0 16px 80px}
-  .pill{background:var(--card2);border:0;color:var(--txt);border-radius:999px;padding:7px 12px;font-size:.85rem;cursor:pointer}
-  .status{font-size:.75rem;color:var(--mut)}
-  .tabs{display:flex;gap:8px;margin:10px 0 16px}
-  .tab{flex:1;padding:12px;border-radius:var(--r);border:0;background:var(--card);color:var(--mut);font-weight:700;font-size:1rem;cursor:pointer}
-  .tab.on{background:linear-gradient(135deg,var(--pink),var(--acc));color:#1b1029}
-  .box{background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:14px}
-  input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #3b3158;background:#17122a;color:var(--txt);font-size:1rem}
-  .row{display:flex;gap:8px}
-  .row>*{flex:1}
-  .btn{padding:11px 14px;border-radius:10px;border:0;background:var(--acc);color:#1b1029;font-weight:800;font-size:1rem;cursor:pointer}
-  .btn.ghost{background:var(--card2);color:var(--txt)}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .chip{padding:5px 10px;border-radius:999px;background:var(--card2);color:var(--mut);font-size:.8rem;cursor:pointer;border:1px solid transparent;user-select:none}
-  .chip.on{background:#3a2a10;color:var(--acc);border-color:var(--acc)}
-  .filters{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
-  .filters label{font-size:.85rem;color:var(--mut);display:flex;gap:6px;align-items:center}
-  .filters input[type=checkbox]{width:auto}
-  .movie{display:flex;gap:12px;background:var(--card);border-radius:var(--r);padding:12px;margin-bottom:10px;position:relative}
-  .movie.watched{opacity:.55}
-  .movie.watched .title{text-decoration:line-through}
-  .movie.vetoed{box-shadow:inset 0 0 0 2px var(--red)}
-  .poster{width:64px;height:94px;border-radius:8px;background:var(--card2);flex:none;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:1.8rem}
-  .info{flex:1;min-width:0}
-  .title{font-weight:800;font-size:1.05rem;padding-right:64px}
-  .movie:has([data-refresh]) .title{padding-right:94px}
-  .meta{font-size:.78rem;color:var(--mut);margin:3px 0 6px}
-  .links a{font-size:.78rem;color:var(--blue);text-decoration:none;margin-right:10px}
-  .rt{font-weight:700;color:var(--red)}
-  .votes{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
-  .v{border:1px solid #3b3158;background:#17122a;color:var(--txt);border-radius:999px;padding:5px 9px;font-size:.78rem;cursor:pointer}
-  .v.on.love{background:var(--green);color:#0d2a1d;border-color:var(--green)}
-  .v.on.sure{background:var(--blue);color:#0b2235;border-color:var(--blue)}
-  .v.on.nah{background:#8a7fa8;color:#1b1029;border-color:#8a7fa8}
-  .v.on.veto{background:var(--red);color:#2d0b0b;border-color:var(--red)}
-  .who{font-size:.72rem;color:var(--mut);margin-top:5px}
-  .actions{position:absolute;top:8px;right:8px;display:flex;gap:4px}
-  .ic{background:none;border:0;color:var(--mut);font-size:1.1rem;cursor:pointer;padding:4px}
-  .empty{text-align:center;color:var(--mut);padding:30px 10px}
-  #pickStage{text-align:center;padding:26px 10px;min-height:150px}
-  #pickName{font-size:1.8rem;font-weight:900;margin:10px 0;min-height:2.2em}
-  #pickName.spin{color:var(--mut);filter:blur(.5px)}
-  #pickName.done{color:var(--acc);animation:pop .5s}
-  @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
-  .bigbtn{font-size:1.25rem;padding:16px 26px;border-radius:999px;background:linear-gradient(135deg,var(--pink),var(--acc));border:0;color:#1b1029;font-weight:900;cursor:pointer}
-  .small{font-size:.8rem;color:var(--mut)}
-  dialog{background:var(--card);color:var(--txt);border:0;border-radius:var(--r);padding:18px;width:min(92vw,460px)}
-  dialog::backdrop{background:#000a}
-  dialog h3{margin-top:0}
-  dialog label{display:block;font-size:.85rem;color:var(--mut);margin:10px 0 4px}
-  code{background:#17122a;padding:1px 5px;border-radius:5px;font-size:.8rem}
-  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--acc);color:#1b1029;padding:10px 16px;border-radius:999px;font-weight:700;opacity:0;transition:.3s;pointer-events:none}
-  .toast.show{opacity:1}
+  html,body{margin:0;height:100%;background:#0b0a0c;overflow:hidden}
+  body{font-family:'EB Garamond',Georgia,serif;color:var(--purple);-webkit-tap-highlight-color:transparent}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  [hidden]{display:none!important}
+
+  /* ---------- the room photo and the screen ---------- */
+  #scene{position:fixed;inset:0;overflow:hidden;background:#0b0a0c}
+  #bg,#glass{position:absolute;left:0;top:0;max-width:none;pointer-events:none;user-select:none;transform-origin:0 0}
+  #glass{mix-blend-mode:screen;opacity:.4;filter:contrast(1.6) brightness(.95)}
+  #wrap{position:absolute;left:0;top:0;width:720px;height:540px;transform-origin:0 0}
+  #stage{position:relative;width:720px;height:540px;border-radius:35px;overflow:hidden;background:var(--paper)}
+  .fx{position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:5;
+    background:repeating-linear-gradient(0deg,rgba(25,10,35,.07) 0 1px,rgba(0,0,0,0) 1px 2.4px),
+               radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 62%,rgba(12,6,18,.2) 100%);
+    box-shadow:inset 0 0 30px rgba(0,0,0,.32),inset 0 0 5px rgba(0,0,0,.55)}
+  .warm{position:absolute;inset:0;pointer-events:none;z-index:4;background:#fff2e4;mix-blend-mode:multiply}
+  .glassph{display:none;position:absolute;inset:0;pointer-events:none;z-index:6;mix-blend-mode:screen;opacity:.3;filter:contrast(1.6) brightness(.95);background-repeat:no-repeat}
+
+  /* ---------- screens ---------- */
+  .scr{position:absolute;inset:0;padding:20px 34px 22px;display:none;overflow:hidden}
+  .scr.on{display:flex;flex-direction:column}
+  .scr h2{margin:0}
+  .script{font-family:'Mr Dafoe',cursive;font-weight:400;color:var(--script);text-shadow:-3px 3px 0 var(--red);line-height:1}
+  .caps{font-family:'Cormorant Garamond',serif;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+  .small{font-size:15px;font-style:italic;font-weight:500;color:var(--grey)}
+  .cast{text-align:center;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:17px;letter-spacing:.32em;text-transform:uppercase;color:var(--mauve);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* DVD menu items: red with a sparkle when highlighted */
+  .mi{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:none;border:0;padding:3px 0;color:var(--purple);min-height:40px}
+  .mi .lab{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:20px;line-height:1.1;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+  .mi .lab::before{content:"";width:0;height:11px;background:var(--red);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);transition:width .12s}
+  .mi .sub{font-size:15px;font-style:italic;font-weight:500;color:var(--grey)}
+  .mi:hover .lab,.mi:focus-visible .lab,.mi.sel .lab{color:var(--red)}
+  .mi:hover .lab::before,.mi:focus-visible .lab::before,.mi.sel .lab::before{width:11px}
+  .mi:focus-visible{outline:none}
+  .link{background:none;border:0;padding:6px 2px;min-height:36px;display:inline-flex;align-items:center;gap:6px;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--purple)}
+  .link:hover,.link:focus-visible{color:var(--red);outline:none}
+  .link[disabled]{color:#b9aebb;cursor:default}
+  .btn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 16px;border:0;background:var(--purple);color:#fff;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:16px;letter-spacing:.1em;text-transform:uppercase;box-shadow:-3px 3px 0 var(--red)}
+  .btn.ghost{background:var(--card);color:var(--purple);border:1.5px solid var(--purple);box-shadow:3px 3px 0 var(--lilac)}
+  .btn.danger{background:var(--card);color:var(--red-dk);border:1.5px solid var(--red-dk);box-shadow:none}
+  .btn:hover,.btn:focus-visible{outline:2px dashed var(--red);outline-offset:2px}
+  .btn[disabled]{opacity:.5;cursor:default}
+  .field{display:flex;flex-direction:column;gap:2px;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mauve)}
+  .field input,.field select,.dd{appearance:none;-webkit-appearance:none;border:0;border-bottom:2px solid var(--purple);background:transparent;padding:4px 2px;min-height:34px;font-family:'EB Garamond',serif;font-size:17px;letter-spacing:0;text-transform:none;color:var(--purple);border-radius:0}
+  .field input:focus,.dd:focus{outline:none;border-bottom-color:var(--red)}
+  .chk{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-style:italic;color:var(--grey);min-height:34px}
+  .chk input{width:16px;height:16px;accent-color:var(--purple);margin:0}
+
+  /* main menu */
+  #s-menu{display:none}
+  #s-menu.on{display:grid;grid-template-columns:1fr 262px;grid-template-rows:auto auto 1fr auto;grid-template-areas:"cast cast" "title menu" "how menu" "credits credits";column-gap:18px}
+  #s-menu .cast{grid-area:cast} #s-menu .titleblock{grid-area:title} #s-menu .how{grid-area:how} #s-menu .menucard{grid-area:menu} #s-menu .credits{grid-area:credits}
+  .titleblock{position:relative;height:250px;margin-top:6px;pointer-events:none}
+  .titleblock h1{position:absolute;left:6px;top:18px;margin:0;font-size:104px;line-height:.93;transform:rotate(-10deg);transform-origin:40% 50%;white-space:nowrap}
+  .titleblock h1 span{display:block}
+  .titleblock h1 span+span{padding-left:104px}
+  .titleblock svg{position:absolute;left:96px;top:200px;transform:rotate(-10deg)}
+  .how{color:var(--ink)}
+  .how h2{margin:0 0 4px;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:14px;letter-spacing:.24em;text-transform:uppercase}
+  .how ol{margin:0;padding-left:22px;font-size:18px;font-weight:500;line-height:1.22}
+  .menucard{align-self:center;margin-top:20px;background:var(--card);border:1.5px solid var(--purple);box-shadow:10px 10px 0 var(--lilac);padding:14px 18px 12px;display:flex;flex-direction:column;gap:5px}
+  .credits{text-align:center;font-family:'Cormorant Garamond',serif;font-weight:600;text-transform:uppercase;color:var(--grey);line-height:1.4;margin-top:6px}
+  .credits b{font-weight:700;font-size:14px}
+  .credits i{font-style:normal;font-size:10.5px}
+  .rated{display:inline-flex;border:1px solid var(--grey);font-size:9.5px;vertical-align:middle;margin-right:6px}
+  .rated span{padding:1px 4px}
+  .rated span:first-child{background:var(--grey);color:var(--paper);font-weight:700}
+
+  /* headers on inner screens */
+  .head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;min-height:56px;margin-bottom:10px}
+  .head .link{white-space:nowrap}
+  .head .script{font-size:54px;transform:rotate(-4deg);transform-origin:0 100%;white-space:nowrap}
+  .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px}
+  .foot .pg{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--mauve)}
+
+  /* scene selection */
+  .filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 14px;margin:6px 0 10px}
+  .filters .dd{font-size:15px;min-height:30px;padding:2px 2px;max-width:150px}
+  .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;flex:1;min-height:0}
+  .tile{display:flex;flex-direction:column;align-items:stretch;gap:2px;background:none;border:0;padding:0;text-align:left;color:var(--purple);min-width:0}
+  .poster{position:relative;display:block;aspect-ratio:2/3;width:100%;max-height:205px;background:#333;box-shadow:7px 7px 0 var(--lilac);overflow:hidden}
+  .poster img{width:100%;height:100%;object-fit:cover;display:block}
+  .ph{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:10px;color:#fff}
+  .ph .y{font-size:11px;letter-spacing:.26em}
+  .ph .t{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:21px;line-height:1.05;overflow-wrap:anywhere}
+  .tile:hover .poster,.tile:focus-visible .poster{outline:3px solid var(--purple);box-shadow:7px 7px 0 var(--red)}
+  .tile:focus-visible{outline:none}
+  .tile .ch{margin-top:8px;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase}
+  .tile .nm{font-size:16px;font-weight:600;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .tile .vt{font-size:13.5px;font-style:italic;font-weight:500;color:var(--grey)}
+  .stamp{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(-14deg);padding:3px 9px;border:2.5px solid currentColor;background:rgba(243,240,238,.92);font-family:'Cormorant Garamond',serif;font-weight:700;font-size:17px;letter-spacing:.18em;text-transform:uppercase}
+  .stamp.veto{color:var(--red-dk)} .stamp.seen{color:var(--purple)}
+  .tile.dim .poster>img,.tile.dim .ph{opacity:.55}
+  .empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;font-size:19px;color:var(--ink)}
+
+  /* chapter */
+  .chap{display:grid;grid-template-columns:170px 1fr;gap:26px;flex:1;min-height:0;margin-top:8px}
+  .chap .poster{max-height:none;box-shadow:12px 12px 0 var(--lilac)}
+  .chap .info{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .chap .eyebrow{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--mauve)}
+  .chap h2.script{margin:4px 0 6px;transform:rotate(-3deg);transform-origin:0 100%;overflow-wrap:anywhere}
+  .meta{font-size:16px;color:var(--grey)}
+  .ext{display:flex;gap:18px;flex-wrap:wrap}
+  .ext a{display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:600;color:var(--purple);text-decoration:none;min-height:30px}
+  .ext a:hover{color:var(--red)}
+  .votes{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-top:4px}
+  .votes .mi .lab{font-size:19px}
+  .votes .mi.veto .lab{color:var(--red-dk)}
+  .votes .cnt{font-family:'EB Garamond',serif;font-style:italic;font-weight:500;font-size:14px;letter-spacing:0;text-transform:none;color:var(--grey)}
+  .who{font-size:14.5px;font-style:italic;color:var(--grey)}
+  .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:auto}
+
+  /* play */
+  .playbox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;min-height:0}
+  .playbox .opts{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:6px 18px}
+  .pick{min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  .pick .script{font-size:64px;transform:rotate(-6deg);max-width:640px;overflow-wrap:anywhere}
+  .pick.spin .script{color:var(--mauve);text-shadow:none;filter:blur(.6px)}
+  .pick .meta{font-size:17px}
+  .bigbtn{font-size:22px;min-height:48px;padding:0 26px}
+
+  /* add / setup */
+  .form{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;overflow-y:auto;padding-right:4px}
+  .row{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+  .row .field{flex:1;min-width:160px}
+  .chips{display:flex;flex-wrap:wrap;gap:5px}
+  .chip{border:1.5px solid var(--purple);background:var(--card);color:var(--purple);padding:2px 9px;min-height:28px;font-size:14px;border-radius:999px}
+  .chip[aria-pressed="true"]{background:var(--purple);color:#fff}
+  .note{font-size:15px;font-style:italic;color:var(--grey)}
+  details{font-size:15px;color:var(--ink)} details summary{cursor:pointer;font-style:italic;color:var(--grey)}
+  details ol{margin:6px 0 0;padding-left:20px}
+  code{font-size:13px;background:#e9e3ee;padding:0 4px}
+
+  /* on-screen display, like a TV's own overlay text */
+  #osd{position:absolute;right:30px;top:20px;z-index:7;font-family:'VT323',monospace;font-size:26px;letter-spacing:.04em;color:var(--osd);text-shadow:0 0 6px rgba(125,255,154,.85),0 0 1px #000;opacity:0;transition:opacity .2s;pointer-events:none;text-transform:uppercase;max-width:60%;text-align:right}
+  #osd.show{opacity:1}
+
+  /* ---------- phones and narrow windows: just the screen, full-bleed ---------- */
+  body.phone #bg,body.phone #glass{display:none}
+  body.phone #wrap{position:fixed;inset:max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom));width:auto;height:auto;transform:none!important}
+  body.phone #stage{width:100%;height:100%;border-radius:28px}
+  body.phone .glassph{display:block}
+  body.phone .scr{overflow-y:auto;padding:18px 18px 26px;-webkit-overflow-scrolling:touch}
+  body.phone .scr.on>*{flex-shrink:0}
+  body.phone #s-menu.on{display:flex;flex-direction:column;gap:6px}
+  body.phone #s-menu .cast{order:0} body.phone #s-menu .titleblock{order:1} body.phone #s-menu .menucard{order:2} body.phone #s-menu .how{order:3} body.phone #s-menu .credits{order:4}
+  body.phone .cast{font-size:12px;letter-spacing:.22em;white-space:normal}
+  body.phone .titleblock{height:214px}
+  body.phone .titleblock h1{font-size:82px;left:14px}
+  body.phone .titleblock h1 span+span{padding-left:80px}
+  body.phone .titleblock svg{left:60px;top:158px;width:240px}
+  body.phone .menucard{margin:0 10px 10px 0;align-self:stretch}
+  body.phone .how{margin-top:16px}
+  body.phone .credits{margin-top:14px} body.phone .credits b{font-size:12px} body.phone .credits i{font-size:9px}
+  body.phone .head{flex-wrap:wrap}
+  body.phone .head .script{font-size:44px}
+  body.phone .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;flex:none}
+  body.phone .poster{max-height:none}
+  body.phone .chap{grid-template-columns:1fr;gap:14px}
+  body.phone .chap .poster{width:46%;justify-self:start}
+  body.phone .votes{grid-template-columns:1fr}
+  body.phone .pick .script{font-size:52px}
+  body.phone #osd{right:18px;top:14px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <h1>🍿 Movie <span>Night</span></h1>
-  <div style="display:flex;gap:6px;align-items:center">
-    <button class="pill" id="meBtn">👤 <span id="meName">?</span></button>
-    <button class="pill" id="setBtn">⚙️</button>
+<div id="scene">
+  <img id="bg" src="tv.jpg" alt="">
+  <div id="wrap">
+    <div id="stage">
+
+      <!-- MAIN MENU -->
+      <section class="scr" id="s-menu" aria-label="Main menu">
+        <div class="cast" id="cast">Movie Night</div>
+          <div class="titleblock">
+            <svg width="300" height="30" viewBox="0 0 300 30" aria-hidden="true"><polygon points="-4,22 296,3 296,6 -4,27" fill="#e2412b"/><polygon points="0,18 300,0 300,3 0,24" fill="#5b2b9e"/></svg>
+            <h1 class="script"><span>Movie</span><span>Night</span></h1>
+          </div>
+          <div class="how">
+            <h2>How it works</h2>
+            <ol>
+              <li>Add films you’d like to watch.</li>
+              <li>Everyone votes on each one.</li>
+              <li>Play picks one at random. Vetoed films are skipped.</li>
+              <li>Cross it off once you’ve watched it.</li>
+            </ol>
+          </div>
+        <nav class="menucard" aria-label="Main menu">
+          <button class="mi" data-nav data-go="play"><span class="lab">Play</span><span class="sub">Spin for tonight’s film</span></button>
+          <button class="mi" data-nav data-go="scenes"><span class="lab">Scene Selection</span><span class="sub" id="m-count">Our list</span></button>
+          <button class="mi" data-nav data-go="add"><span class="lab">Special Features</span><span class="sub">Add a film</span></button>
+          <button class="mi" data-nav data-go="setup"><span class="lab">Set Up</span><span class="sub" id="m-me">Your name · sharing</span></button>
+        </nav>
+        <div class="credits">
+          <div><i>A</i> <b>Movie Night</b> <i>Presentation</i> &nbsp; <i>Starring</i> <b id="c-cast">you and your friends</b></div>
+          <div><span class="rated"><span>Rated V</span><span>Vetoed films will not be shown</span></span><i>Region</i> <b>Friends only</b> &nbsp; <i id="c-status-l">Sync</i> <b id="c-status">Local only</b></div>
+        </div>
+      </section>
+
+      <!-- SCENE SELECTION -->
+      <section class="scr" id="s-scenes" aria-label="Scene Selection">
+        <div class="head"><h2 class="script">Scene Selection</h2>
+          <button class="link" data-nav data-go="add"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add a film</button>
+        </div>
+        <div class="filters">
+          <select class="dd" id="f-genre" aria-label="Genre"></select>
+          <select class="dd" id="f-decade" aria-label="Decade"></select>
+          <select class="dd" id="f-sort" aria-label="Sort">
+            <option value="score">Most wanted</option><option value="new">Newest</option><option value="az">A–Z</option>
+          </select>
+          <label class="chk"><input type="checkbox" id="f-watched"> show watched</label>
+        </div>
+        <div class="tiles" id="tiles"></div>
+        <div class="foot">
+          <button class="link" data-nav data-go="menu"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Main Menu</button>
+          <span class="pg" id="pg"></span>
+          <span><button class="link" data-nav id="prev">Previous</button> <button class="link" data-nav id="next">Next</button></span>
+        </div>
+      </section>
+
+      <!-- CHAPTER: one film -->
+      <section class="scr" id="s-chapter" aria-label="Film"></section>
+
+      <!-- PLAY -->
+      <section class="scr" id="s-play" aria-label="Play">
+        <div class="head"><h2 class="script">Tonight’s Feature</h2></div>
+        <div class="playbox">
+          <div class="opts">
+            <label class="field">Genre<select class="dd" id="p-genre"></select></label>
+            <label class="field">Decade<select class="dd" id="p-decade"></select></label>
+            <label class="chk"><input type="checkbox" id="p-weight" checked> weight by votes</label>
+          </div>
+          <div class="note" id="p-count"></div>
+          <div class="pick" id="pick" aria-live="polite"></div>
+          <div class="row" style="justify-content:center" id="p-actions"></div>
+        </div>
+        <div class="foot">
+          <button class="link" data-nav data-go="menu"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Main Menu</button>
+        </div>
+      </section>
+
+      <!-- SPECIAL FEATURES: add a film -->
+      <section class="scr" id="s-add" aria-label="Special Features">
+        <div class="head"><h2 class="script">Special Features</h2></div>
+        <div class="form">
+          <div class="row">
+            <label class="field" style="flex:3">Film title<input id="a-title" autocomplete="off" placeholder="e.g. When Harry Met Sally"></label>
+            <label class="field" style="flex:1;min-width:90px">Year<input id="a-year" inputmode="numeric" placeholder="optional"></label>
+          </div>
+          <div class="field">Genres<span class="chips" id="a-genres" style="margin-top:4px"></span></div>
+          <div class="row"><button class="btn" id="a-add" data-nav>Add to the list</button><button class="btn ghost" id="a-fill" data-nav hidden>Fill in missing info</button></div>
+          <div class="note" id="a-hint"></div>
+        </div>
+        <div class="foot">
+          <button class="link" data-nav data-go="menu"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Main Menu</button>
+          <button class="link" data-nav data-go="scenes">Scene Selection</button>
+        </div>
+      </section>
+
+      <!-- SET UP -->
+      <section class="scr" id="s-setup" aria-label="Set Up">
+        <div class="head"><h2 class="script">Set Up</h2></div>
+        <div class="form">
+          <div class="note" id="u-welcome" hidden>Welcome! Who’s watching? Your name goes on your votes.</div>
+          <div class="row">
+            <label class="field">Your name<input id="u-name" maxlength="24" autocomplete="nickname"></label>
+            <button class="btn" id="u-name-save" data-nav>Save name</button>
+          </div>
+          <label class="field">Shared database URL (Firebase)<input id="u-db" placeholder="https://your-project-default-rtdb.europe-west1.firebasedatabase.app"></label>
+          <label class="field">OMDb key (posters, genres and scores)<input id="u-omdb" placeholder="optional"></label>
+          <div class="row"><button class="btn ghost" id="u-save" data-nav>Save settings</button><button class="btn ghost" id="u-share" data-nav>Copy invite link</button></div>
+          <div class="note" id="u-status"></div>
+          <details><summary>How to set up the shared list (5 minutes)</summary>
+            <ol>
+              <li>Go to console.firebase.google.com and create a project (the free plan is fine).</li>
+              <li>Build → Realtime Database → Create database → start in test mode.</li>
+              <li>Rules: allow <code>.read</code> and <code>.write</code> on <code>movienight</code>.</li>
+              <li>Paste the database URL above and press Save settings.</li>
+              <li>Copy the invite link and send it to your friends.</li>
+            </ol>
+          </details>
+        </div>
+        <div class="foot">
+          <button class="link" data-nav data-go="menu"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Main Menu</button>
+        </div>
+      </section>
+
+      <div id="osd" role="status" aria-live="polite"></div>
+      <div class="warm"></div>
+      <div class="glassph" id="glassph"></div>
+      <div class="fx"></div>
+    </div>
   </div>
-  <div class="status" id="status" style="width:100%"></div>
-</header>
-
-<main>
-  <div class="tabs">
-    <button class="tab on" data-tab="list">🎬 Our list</button>
-    <button class="tab" data-tab="pick">🎲 Pick tonight</button>
-  </div>
-
-  <!-- LIST TAB -->
-  <section id="tab-list">
-    <div class="box">
-      <div class="row">
-        <input id="tIn" placeholder="Movie title…" autocomplete="off">
-        <input id="yIn" placeholder="Year" inputmode="numeric" style="flex:0 0 80px">
-      </div>
-      <div class="chips" id="addGenres"></div>
-      <div class="row" style="margin-top:10px">
-        <button class="btn" id="addBtn">+ Add movie</button>
-      </div>
-      <div class="small" id="omdbHint" style="margin-top:6px"></div>
-    </div>
-
-    <div class="filters">
-      <select id="fGenre" style="flex:1;min-width:140px"></select>
-      <select id="fDecade" style="flex:1;min-width:120px"></select>
-      <select id="fSort" style="flex:1;min-width:140px">
-        <option value="score">Sort: most wanted</option>
-        <option value="new">Sort: newest</option>
-        <option value="az">Sort: A–Z</option>
-      </select>
-      <label><input type="checkbox" id="fWatched"> show watched</label>
-      <button class="pill" id="fillBtn" hidden>🔄 Fill in missing info</button>
-    </div>
-    <div id="list"></div>
-  </section>
-
-  <!-- PICK TAB -->
-  <section id="tab-pick" hidden>
-    <div class="box">
-      <div class="row">
-        <div><label class="small">Genre (optional)</label><select id="pGenre"></select></div>
-        <div><label class="small">Decade (optional)</label><select id="pDecade"></select></div>
-      </div>
-      <div class="filters" style="margin-top:10px">
-        <label><input type="checkbox" id="pWeight" checked> weight by votes</label>
-      </div>
-      <div class="small" id="pCount"></div>
-    </div>
-    <div class="box" id="pickStage">
-      <button class="bigbtn" id="pickBtn">🎲 Spin!</button>
-      <div id="pickName"></div>
-      <div id="pickExtra"></div>
-    </div>
-  </section>
-</main>
-
-<!-- Name dialog -->
-<dialog id="nameDlg">
-  <h3>Who's this? 👋</h3>
-  <p class="small">Your name is used for your votes — one vote per person per movie.</p>
-  <input id="nameIn" placeholder="Your name" maxlength="24">
-  <div class="row" style="margin-top:12px"><button class="btn" id="nameOk">Let's go</button></div>
-</dialog>
-
-<!-- Settings dialog -->
-<dialog id="setDlg">
-  <h3>⚙️ Settings</h3>
-  <label>Shared database URL (Firebase Realtime Database)</label>
-  <input id="dbIn" placeholder="https://your-project-default-rtdb.europe-west1.firebasedatabase.app">
-  <p class="small" id="dbHelp">Leave empty = list is only saved in <b>this</b> browser. Add a URL to share the list + votes with friends. See the setup tips below.</p>
-  <label>OMDb API key (optional, for posters, genres & Rotten Tomatoes score)</label>
-  <input id="omdbIn" placeholder="e.g. a1b2c3d4">
-  <p class="small">Free key at omdbapi.com/apikey.aspx. When a shared database is set, the key is shared with the group too.</p>
-  <div class="row" style="margin-top:12px">
-    <button class="btn" id="setSave">Save</button>
-    <button class="btn ghost" id="shareBtn">🔗 Copy invite link</button>
-  </div>
-  <details style="margin-top:12px"><summary class="small">How to set up the shared database (5 min)</summary>
-    <ol class="small">
-      <li>Go to console.firebase.google.com → create a project (free "Spark" plan).</li>
-      <li>Build → Realtime Database → Create database → start in <b>test mode</b>.</li>
-      <li>Rules: set <code>".read": true, ".write": true</code> (or limit to path <code>movienight</code>).</li>
-      <li>Copy the database URL into the field above and press Save.</li>
-      <li>Press "Copy invite link" and send it to your friends — the link connects them automatically.</li>
-    </ol>
-  </details>
-  <div class="row" style="margin-top:12px"><button class="btn ghost" id="setClose">Close</button></div>
-</dialog>
-
-<div class="toast" id="toast"></div>
+  <img id="glass" src="tv.jpg" alt="">
+</div>
 
 <script>
 (() => {
 // ---------- built-in defaults (so friends only need the plain page link) ----------
-// Free key from omdbapi.com/apikey.aspx — fills in posters, genres, IMDb rating & RT score.
+// Free key from omdbapi.com/apikey.aspx: fills in posters, genres, IMDb rating & RT score.
 const DEFAULT_OMDB_KEY = "";
 // Firebase Realtime Database URL, e.g. https://your-project-default-rtdb.europe-west1.firebasedatabase.app
 const DEFAULT_DB_URL = "";
 
-const GENRES =["Action","Adventure","Animation","Comedy","Crime","Documentary","Drama","Family","Fantasy","Horror","Musical","Mystery","Romance","Sci-Fi","Thriller","War","Western"];
+// The room photo and where the TV's picture sits in it (fractions of the image), from the render.
+const PHOTO = { w: 2000, h: 1000, corners: {"tl": [0.24552, 0.10178], "tr": [0.77292, 0.1113], "br": [0.76879, 0.90005], "bl": [0.2414, 0.88748]} };
+
+const GENRES = ["Action","Adventure","Animation","Comedy","Crime","Documentary","Drama","Family","Fantasy","Horror","Musical","Mystery","Romance","Sci-Fi","Thriller","War","Western"];
 const VOTES = [
-  {k:"love", label:"😍 Very like", w:3},
-  {k:"sure", label:"🙂 Sure, why not", w:1},
-  {k:"nah",  label:"😒 Would not like", w:-1},
-  {k:"veto", label:"🚫 Veto", w:0}
+  { k: "love", label: "Very like", short: "very like" },
+  { k: "sure", label: "Sure, why not", short: "sure" },
+  { k: "nah",  label: "Would not like", short: "would not" },
+  { k: "veto", label: "Veto", short: "veto" }
 ];
+const PER_PAGE = 4;
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ls = {
-  get(k, d){ try { const v = localStorage.getItem("mn_"+k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v){ try { localStorage.setItem("mn_"+k, JSON.stringify(v)); } catch {} }
+  get(k, d){ try { const v = localStorage.getItem("mn_" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { localStorage.setItem("mn_" + k, JSON.stringify(v)); } catch {} }
 };
 const keyOf = name => name.trim().toLowerCase().replace(/[.#$\[\]\/\s]+/g, "_");
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1800); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const cleanUrl = u => (u || "").trim().replace(/\/+$/, "");
+let osdTimer;
+const osd = msg => { const o = $("#osd"); o.textContent = msg; o.classList.add("show"); clearTimeout(osdTimer); osdTimer = setTimeout(() => o.classList.remove("show"), 2200); };
 
 // ---------- invite link: ?db=...&key=... ----------
 const qs = new URLSearchParams(location.search);
-if (qs.get("db")) { ls.set("db", qs.get("db")); }
-if (qs.get("key")) { ls.set("omdb", qs.get("key")); }
+if (qs.get("db")) ls.set("db", qs.get("db"));
+if (qs.get("key")) ls.set("omdb", qs.get("key"));
 if (qs.get("db") || qs.get("key")) history.replaceState(null, "", location.pathname);
 
 let me = ls.get("me", "");
 let dbUrl = cleanUrl(ls.get("db", "") || DEFAULT_DB_URL);
-let omdbKey = ls.get("omdb", "");   // this browser's key, or the group's key from the shared config
-const omdb = () => omdbKey || DEFAULT_OMDB_KEY;   // key actually used for lookups
+let omdbKey = ls.get("omdb", "");          // this browser's key, or the group's key from the shared config
+const omdb = () => omdbKey || DEFAULT_OMDB_KEY;
 let state = { movies: {}, config: {} };
+let syncError = "";
 
-// The shared database is open to anyone with its URL, so never trust its shape:
-// drop entries that would break rendering.
+// The shared database is open to anyone with its URL, so never trust its shape.
 function sanitise(s){
   s = s && typeof s === "object" ? s : {};
   s.movies = s.movies && typeof s.movies === "object" ? s.movies : {};
@@ -219,7 +370,7 @@ function sanitise(s){
   return s;
 }
 
-// ---------- storage layer (local OR Firebase REST) ----------
+// ---------- storage: this browser, or Firebase over REST ----------
 const store = {
   remote(){ return !!dbUrl; },
   url(path){ return `${dbUrl}/movienight/${path}.json`; },
@@ -230,7 +381,6 @@ const store = {
     state = sanitise(await r.json());
     if (typeof state.config.omdb === "string" && state.config.omdb && !omdbKey) omdbKey = state.config.omdb;
   },
-  // merge several fields into an existing object in one request (Firebase PATCH)
   async patch(path, fields){
     const parts = path.split("/"); let o = state;
     for (const p of parts) o = o[p] = o[p] || {};
@@ -238,43 +388,35 @@ const store = {
     render();
     if (!this.remote()) { ls.set("state", state); return true; }
     const r = await fetch(this.url(path), { method: "PATCH", body: JSON.stringify(fields) });
-    if (!r.ok) { toast("⚠️ Couldn't save — check connection"); return false; }
+    if (!r.ok) { osd("Couldn’t save. Check connection"); return false; }
     return true;
   },
-  // set value at path like "movies/abc/votes/floor"; null deletes
+  // set value at a path like "movies/abc/votes/floor"; null deletes
   async set(path, value){
-    // update local copy immediately (optimistic)
     const parts = path.split("/"); let o = state;
     for (let i = 0; i < parts.length - 1; i++) o = o[parts[i]] = o[parts[i]] || {};
     if (value === null) delete o[parts.at(-1)]; else o[parts.at(-1)] = value;
     render();
     if (!this.remote()) { ls.set("state", state); return; }
     const r = await fetch(this.url(path), { method: value === null ? "DELETE" : "PUT", body: value === null ? undefined : JSON.stringify(value) });
-    if (!r.ok) { toast("⚠️ Couldn't save — check connection"); setStatus(); }
+    if (!r.ok) osd("Couldn’t save. Check connection");
   }
 };
 
-function setStatus(err){
-  const s = $("#status");
-  if (err) s.innerHTML = `⚠️ Can't reach shared database (${esc(err)}). Showing last known list.`;
-  else if (store.remote()) s.textContent = "🟢 Shared list — synced with friends every few seconds";
-  else s.innerHTML = "🟡 Local only — just this browser. Tap ⚙️ to share with friends.";
-}
-
 async function refresh(){
-  try { await store.load(); setStatus(); render(); }
-  catch (e) { setStatus(e.message); }
+  try { await store.load(); syncError = ""; }
+  catch (e) { syncError = e.message || "offline"; }
+  render();
 }
 
-// ---------- OMDb lookup ----------
-// look up by IMDb ID if we have one (exact), otherwise by title + year
+// ---------- OMDb ----------
+const validId = id => /^tt\d+$/.test(String(id || ""));
 async function lookup(title, year, imdbID){
   if (!omdb()) return null;
   try {
     const y = String(year || "").match(/\d{4}/)?.[0];
     const q = validId(imdbID) ? `&i=${imdbID}` : `&t=${encodeURIComponent(title)}${y ? "&y=" + y : ""}`;
-    const u = `https://www.omdbapi.com/?apikey=${encodeURIComponent(omdb())}${q}`;
-    const d = await (await fetch(u)).json();
+    const d = await (await fetch(`https://www.omdbapi.com/?apikey=${encodeURIComponent(omdb())}${q}`)).json();
     if (d.Response !== "True") return null;
     const rt = (d.Ratings || []).find(x => x.Source === "Rotten Tomatoes");
     return {
@@ -287,47 +429,268 @@ async function lookup(title, year, imdbID){
     };
   } catch { return null; }
 }
+async function updateFromOmdb(id){
+  const m = state.movies[id]; if (!m) return false;
+  const info = await lookup(m.title, m.year, m.imdbID);
+  if (!info || !state.movies[id]) return false;
+  const fields = {
+    imdbID: info.imdbID, poster: info.poster, rt: info.rt, imdbRating: info.imdbRating, runtime: info.runtime,
+    genres: [...new Set([...(m.genres || []), ...info.genres])]
+  };
+  if (!m.year && info.year) fields.year = info.year;
+  for (const k of Object.keys(fields)) if (!fields[k] || (Array.isArray(fields[k]) && !fields[k].length)) delete fields[k];
+  return store.patch("movies/" + id, fields);
+}
+const missingInfo = () => Object.keys(state.movies).filter(id => !validId(state.movies[id].imdbID));
+let filling = false;
+async function fillMissing(){
+  if (!omdb()) return osd("Add an OMDb key in Set Up first");
+  if (filling) return;
+  const todo = missingInfo();
+  if (!todo.length) return osd("Everything’s filled in");
+  filling = true; render();
+  let n = 0;
+  for (let i = 0; i < todo.length; i++) {
+    $("#a-fill").textContent = `Looking up ${i + 1}/${todo.length}…`;
+    if (await updateFromOmdb(todo[i])) n++;
+    if (i < todo.length - 1) await sleep(300);
+  }
+  filling = false; render();
+  osd(`Updated ${n} of ${todo.length}`);
+}
 
 // ---------- helpers ----------
-const allGenres = () => {
-  const s = new Set();
-  Object.values(state.movies).forEach(m => (m.genres || []).forEach(g => s.add(g)));
-  return [...s].sort();
-};
-// decade from year like "1994" or "2010–2015" → "1990s"; null if no year
+const films = () => Object.entries(state.movies);
+const allGenres = () => [...new Set(films().flatMap(([, m]) => m.genres || []))].sort();
 const decadeOf = m => { const y = parseInt(String(m.year || "").match(/\d{4}/)?.[0]); return y ? Math.floor(y / 10) * 10 + "s" : null; };
-const allDecades = () => [...new Set(Object.values(state.movies).map(decadeOf).filter(Boolean))].sort();
+const allDecades = () => [...new Set(films().map(([, m]) => decadeOf(m)).filter(Boolean))].sort();
 const matches = (m, g, d) => (!g || (m.genres || []).includes(g)) && (!d || decadeOf(m) === d);
-const tally = m => {
-  const t = { love: 0, sure: 0, nah: 0, veto: 0 };
-  Object.values(m.votes || {}).forEach(v => t[v.v] = (t[v.v] || 0) + 1);
-  return t;
-};
+const tally = m => { const t = { love: 0, sure: 0, nah: 0, veto: 0 }; Object.values(m.votes || {}).forEach(v => { if (v && t[v.v] !== undefined) t[v.v]++; }); return t; };
 const score = m => { const t = tally(m); return t.love * 3 + t.sure - t.nah - t.veto * 10; };
 const weight = m => { const t = tally(m); return Math.max(0.5, 1 + t.love * 3 + t.sure - t.nah); };
-const validId = id => /^tt\d+$/.test(String(id || ""));
-const imdbLink = m => validId(m.imdbID) ? `https://www.imdb.com/title/${m.imdbID}/` :`https://www.imdb.com/find/?q=${encodeURIComponent(m.title + (m.year ? " " + m.year : ""))}`;
+const imdbLink = m => validId(m.imdbID) ? `https://www.imdb.com/title/${m.imdbID}/` : `https://www.imdb.com/find/?q=${encodeURIComponent(m.title + (m.year ? " " + m.year : ""))}`;
 const rtLink = m => `https://www.rottentomatoes.com/search?search=${encodeURIComponent(m.title)}`;
-
-// ---------- add movie ----------
-let addSel = new Set();
-function renderAddGenres(){
-  $("#addGenres").innerHTML = GENRES.map(g => `<span class="chip ${addSel.has(g) ? "on" : ""}" data-g="${g}">${g}</span>`).join("");
-  $("#omdbHint").textContent = omdb()
-    ?"✨ OMDb is on: poster, genres & Rotten Tomatoes score are filled in automatically."
-    : "Tip: pick genres yourself, or add a free OMDb key in ⚙️ to auto-fill them + RT score.";
-}
-$("#addGenres").onclick = e => {
-  const g = e.target.dataset.g; if (!g) return;
-  addSel.has(g) ? addSel.delete(g) : addSel.add(g); renderAddGenres();
+const voteLine = t => [t.love && `${t.love} very like`, t.sure && `${t.sure} sure`, t.nah && `${t.nah} would not`].filter(Boolean).join(" · ") || "No votes yet";
+const cast = () => {
+  const names = new Map();
+  if (me) names.set(keyOf(me), me);
+  films().forEach(([, m]) => {
+    Object.values(m.votes || {}).forEach(v => v && typeof v.n === "string" && !names.has(keyOf(v.n)) && names.set(keyOf(v.n), v.n));
+    if (typeof m.addedBy === "string" && m.addedBy && !names.has(keyOf(m.addedBy))) names.set(keyOf(m.addedBy), m.addedBy);
+  });
+  return [...names.values()].slice(0, 6);
 };
+const hues = [["#2f6a7a","#0b1f28"],["#c2502f","#4a170e"],["#d0497f","#3e0f27"],["#3c6a3a","#122612"],["#6a4fb0","#1d1236"],["#b58a2a","#3d2a08"],["#4a5a7a","#141a28"]];
+const hueOf = s => hues[[...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % hues.length];
+function posterHTML(m){
+  const [a, b] = hueOf(m.title);
+  const ph = `<span class="ph" style="background:linear-gradient(160deg,${a},${b})"><span class="y">${esc(String(m.year || "").slice(0, 4))}</span><span class="t">${esc(m.title)}</span></span>`;
+  return m.poster ? `${ph}<img src="${esc(m.poster)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ph;
+}
+function scriptSize(title, base){ const n = title.length; return n > 34 ? base * 0.5 : n > 24 ? base * 0.62 : n > 16 ? base * 0.78 : base; }
+
+// ---------- screens ----------
+let screen = "menu", chapterId = null, page = 0;
+const ARROW_L = `<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>`;
+
+function go(name, opts = {}){
+  screen = name;
+  if (name === "chapter") chapterId = opts.id;
+  if (name === "scenes" && opts.resetPage) page = 0;
+  $$(".scr").forEach(s => s.classList.toggle("on", s.id === "s-" + name));
+  if (name === "setup") fillSetup();
+  if (name === "play") resetPick();
+  render();
+  const first = $(`#s-${name} [data-focus]`) || $(`#s-${name} [data-nav]`);
+  if (first && matchMedia("(hover: hover)").matches) first.focus({ preventScroll: true });
+  $(`#s-${name}`).scrollTop = 0;
+}
+
+function render(){
+  // keep whatever was focused focused after a redraw
+  const active = document.activeElement;
+  const key = active && active.closest && active.closest("#stage") ? active.dataset.k : null;
+  ({ menu: renderMenu, scenes: renderScenes, chapter: renderChapter, play: renderPlay, add: renderAdd, setup: renderSetupStatus })[screen]();
+  if (key) { const el = $(`#s-${screen} [data-k="${CSS.escape(key)}"]`); if (el && el !== active) el.focus({ preventScroll: true }); }
+}
+
+function renderMenu(){
+  const names = cast();
+  $("#cast").textContent = names.length ? names.join(" · ") : "Movie Night";
+  $("#c-cast").textContent = names.length ? names.join(" ") : "you and your friends";
+  const left = films().filter(([, m]) => !m.watched).length;
+  $("#m-count").textContent = `Our list · ${left} film${left === 1 ? "" : "s"}`;
+  $("#m-me").textContent = me ? `Watching as ${me}` : "Your name · sharing";
+  $("#c-status-l").textContent = "Sync";
+  $("#c-status").textContent = syncError ? "Can’t reach shared list" : store.remote() ? "Shared with friends" : "This browser only";
+}
+
+function fillSelect(sel, first, items){
+  const cur = sel.value;
+  sel.innerHTML = `<option value="">${first}</option>` + items.map(x => `<option ${x === cur ? "selected" : ""}>${esc(x)}</option>`).join("");
+}
+
+function sortedFilms(){
+  const g = $("#f-genre").value, d = $("#f-decade").value, showW = $("#f-watched").checked, sort = $("#f-sort").value;
+  const list = films().filter(([, m]) => (showW || !m.watched) && matches(m, g, d));
+  list.sort(([, a], [, b]) => sort === "az" ? a.title.localeCompare(b.title) : sort === "new" ? (b.added || 0) - (a.added || 0) : (a.watched - b.watched) || score(b) - score(a));
+  return list;
+}
+
+function renderScenes(){
+  fillSelect($("#f-genre"), "Any genre", allGenres());
+  fillSelect($("#f-decade"), "Any decade", allDecades());
+  const list = sortedFilms();
+  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  page = Math.min(page, pages - 1);
+  const slice = list.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE);
+  if (!list.length) {
+    $("#tiles").style.display = "none";
+    let e = $("#s-scenes .empty");
+    if (!e) { e = document.createElement("div"); e.className = "empty"; $("#tiles").after(e); }
+    e.innerHTML = films().length
+      ? `Nothing matches this filter.`
+      : `No films yet. Add the first one!<button class="btn" data-nav data-k="empty-add" data-go="add">Add a film</button>`;
+  } else {
+    $("#s-scenes .empty")?.remove();
+    $("#tiles").style.display = "";
+    $("#tiles").innerHTML = slice.map(([id, m], i) => {
+      const t = tally(m), n = page * PER_PAGE + i + 1;
+      const stamp = t.veto ? `<span class="stamp veto">Vetoed</span>` : m.watched ? `<span class="stamp seen">Watched</span>` : "";
+      return `<button class="tile ${t.veto || m.watched ? "dim" : ""}" data-nav data-k="tile-${esc(id)}" data-chapter="${esc(id)}">
+        <span class="poster">${posterHTML(m)}${stamp}</span>
+        <span class="ch">Chapter ${n}</span>
+        <span class="nm">${esc(m.title)}</span>
+        <span class="vt">${t.veto ? "Vetoed · skipped when spinning" : esc(voteLine(t))}</span>
+      </button>`;
+    }).join("");
+  }
+  const a = page * PER_PAGE + 1, b = Math.min(list.length, (page + 1) * PER_PAGE);
+  $("#pg").textContent = list.length ? `Chapters ${a}–${b} of ${list.length}` : "";
+  $("#prev").disabled = page === 0;
+  $("#next").disabled = page >= pages - 1;
+}
+
+function renderChapter(){
+  const s = $("#s-chapter"), m = state.movies[chapterId];
+  if (!m) { s.innerHTML = `<div class="empty">That film has gone from the list.<button class="link" data-nav data-go="scenes">${ARROW_L}Scene Selection</button></div>`; return; }
+  const list = sortedFilms(), idx = list.findIndex(([id]) => id === chapterId);
+  const t = tally(m), mine = me ? m.votes?.[keyOf(me)]?.v : null;
+  const voters = VOTES.map(v => {
+    const ns = Object.values(m.votes || {}).filter(x => x && x.v === v.k).map(x => x.n);
+    return ns.length ? `${ns.map(esc).join(", ")}: ${v.short}` : "";
+  }).filter(Boolean).join(" · ");
+  const meta = [m.year && esc(m.year), (m.genres || []).length && esc(m.genres.join(", ")), m.runtime && esc(m.runtime), m.addedBy && `added by ${esc(m.addedBy)}`].filter(Boolean).join(" · ");
+  s.innerHTML = `
+    <div class="head"><button class="link" data-nav data-go="scenes" data-k="back">${ARROW_L}Scene Selection</button>${m.watched ? `<span class="caps" style="font-size:13px;color:var(--mauve)">Watched</span>` : ""}</div>
+    <div class="chap">
+      <span class="poster">${posterHTML(m)}${t.veto ? `<span class="stamp veto">Vetoed</span>` : ""}</span>
+      <div class="info">
+        <div class="eyebrow">${idx >= 0 ? `Chapter ${idx + 1}` : "Chapter"}</div>
+        <h2 class="script" style="font-size:${scriptSize(m.title, 64)}px">${esc(m.title)}</h2>
+        <div class="meta">${meta || "&nbsp;"}</div>
+        <div class="ext">
+          <a href="${esc(imdbLink(m))}" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="#5b2b9e"/></svg>IMDb${m.imdbRating ? " " + esc(m.imdbRating) : ""}</a>
+          <a href="${esc(rtLink(m))}" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="8" fill="#e2412b"/><path d="M8.5 5.5c1.5 1 2.5 1.2 3.5 1.2s2-.2 3.5-1.2M12 6.7V3.5" stroke="#3f8f5a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Rotten Tomatoes${m.rt ? " " + esc(m.rt) : ""}</a>
+        </div>
+        <div class="caps" style="font-size:12px;letter-spacing:.24em;color:var(--mauve);margin-top:4px">Your vote</div>
+        <div class="votes" role="group" aria-label="Your vote">
+          ${VOTES.map(v => `<button class="mi ${v.k === "veto" ? "veto" : ""} ${mine === v.k ? "sel" : ""}" data-nav data-k="vote-${v.k}" data-vote="${v.k}" aria-pressed="${mine === v.k}">
+            <span class="lab">${v.label} <span class="cnt">${t[v.k]}</span></span></button>`).join("")}
+        </div>
+        <div class="who">${voters || "Nobody has voted yet."}</div>
+        <div class="acts">
+          <button class="btn" data-nav data-k="watch" data-watch>${m.watched ? "Not watched yet" : "We watched it"}</button>
+          ${omdb() ? `<button class="btn ghost" data-nav data-k="refresh" data-refresh>Refresh info</button>` : ""}
+          <button class="btn danger" data-nav data-k="del" data-del>Delete</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ---------- play ----------
+let spinning = false, lastPick = null;
+function candidates(){
+  const g = $("#p-genre").value, d = $("#p-decade").value;
+  return films().filter(([, m]) => !m.watched && !tally(m).veto && matches(m, g, d));
+}
+function weightedPick(list){
+  if (!$("#p-weight").checked) return list[Math.floor(Math.random() * list.length)];
+  const total = list.reduce((s, [, m]) => s + weight(m), 0);
+  let r = Math.random() * total;
+  for (const x of list) { r -= weight(x[1]); if (r <= 0) return x; }
+  return list.at(-1);
+}
+function noMatchMsg(){
+  const g = $("#p-genre").value, d = $("#p-decade").value;
+  if (!films().some(([, m]) => !m.watched)) return "The list is empty. Add some films first!";
+  if (!g && !d) return "Everything left has been vetoed. Time to negotiate.";
+  return `No ${[d, g].filter(Boolean).join(" ")} films in the hat. Try another ${g && d ? "genre or decade" : d ? "decade" : "genre"}.`;
+}
+function resetPick(){
+  lastPick = null;
+  $("#pick").className = "pick";
+  $("#pick").innerHTML = "";
+}
+function renderPlay(){
+  fillSelect($("#p-genre"), "Any genre", allGenres());
+  fillSelect($("#p-decade"), "Any decade", allDecades());
+  const c = candidates(), vetoed = films().filter(([, m]) => !m.watched && tally(m).veto).length;
+  $("#p-count").textContent = `${c.length} film${c.length === 1 ? "" : "s"} in the hat${vetoed ? ` · ${vetoed} vetoed and skipped` : ""}`;
+  if (spinning) return;
+  const acts = $("#p-actions");
+  if (lastPick && state.movies[lastPick]) {
+    acts.innerHTML = `<button class="btn" data-nav data-k="seen" data-pick-watched>We watched it</button>
+      <button class="btn ghost" data-nav data-k="again" data-spin>Spin again</button>
+      <button class="btn ghost" data-nav data-k="open" data-chapter="${esc(lastPick)}">Open chapter</button>`;
+  } else {
+    acts.innerHTML = `<button class="btn bigbtn" data-nav data-focus data-k="spin" data-spin><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>Play</button>`;
+  }
+}
+function spin(){
+  if (spinning) return;
+  const list = candidates(), pick = $("#pick");
+  if (!list.length) { pick.className = "pick"; pick.innerHTML = `<div class="meta">${esc(noMatchMsg())}</div>`; return; }
+  const [id, m] = weightedPick(list);
+  spinning = true; lastPick = null;
+  $("#p-actions").innerHTML = "";
+  pick.className = "pick spin";
+  let i = 0, delay = 50;
+  const tick = () => {
+    const [, r] = list[Math.floor(Math.random() * list.length)];
+    pick.innerHTML = `<div class="script" style="font-size:${scriptSize(r.title, 64)}px">${esc(r.title)}</div>`;
+    if (++i < 22) { delay *= 1.12; setTimeout(tick, delay); return; }
+    spinning = false; lastPick = id;
+    const t = tally(m);
+    pick.className = "pick";
+    pick.innerHTML = `<div class="script" style="font-size:${scriptSize(m.title, 64)}px">${esc(m.title)}</div>
+      <div class="meta">${[m.year && esc(m.year), (m.genres || []).length && esc(m.genres.join(", ")), m.rt && "Rotten Tomatoes " + esc(m.rt)].filter(Boolean).join(" · ")}</div>
+      <div class="note">${esc(voteLine(t))}</div>`;
+    renderPlay();
+    $("#p-actions [data-pick-watched]")?.focus({ preventScroll: true });
+  };
+  tick();
+}
+
+// ---------- add a film ----------
+const addSel = new Set();
+function renderAdd(){
+  $("#a-genres").innerHTML = GENRES.map(g => `<button type="button" class="chip" data-g="${g}" data-k="g-${g}" aria-pressed="${addSel.has(g)}">${g}</button>`).join("");
+  const miss = missingInfo().length, fb = $("#a-fill");
+  fb.hidden = !omdb() || (!miss && !filling);
+  if (!filling) fb.textContent = `Fill in missing info (${miss})`;
+  fb.disabled = filling;
+  $("#a-hint").textContent = omdb()
+    ? "Posters, genres, IMDb rating and Rotten Tomatoes score are filled in automatically."
+    : "Tip: pick genres yourself, or add a free OMDb key in Set Up to fill them in automatically.";
+}
 async function addMovie(){
-  const title = $("#tIn").value.trim(); const year = $("#yIn").value.trim();
-  if (!title) return $("#tIn").focus();
-  if (!me) return askName();
-  const dup = Object.values(state.movies).find(m => m.title.toLowerCase() === title.toLowerCase() && (!year || String(m.year).startsWith(year)));
-  if (dup && !confirm(`"${dup.title}" is already on the list. Add anyway?`)) return;
-  $("#addBtn").disabled = true; $("#addBtn").textContent = "Adding…";
+  const title = $("#a-title").value.trim(), year = $("#a-year").value.trim();
+  if (!title) return $("#a-title").focus();
+  if (!me) { osd("Tell us your name first"); return go("setup"); }
+  const dup = films().find(([, m]) => m.title.toLowerCase() === title.toLowerCase() && (!year || String(m.year).startsWith(year)));
+  if (dup && !confirm(`"${dup[1].title}" is already on the list. Add anyway?`)) return;
+  const b = $("#a-add"); b.disabled = true; b.textContent = "Adding…";
   const info = await lookup(title, year);
   const m = {
     title: info?.title || title, year: info?.year || year,
@@ -336,223 +699,162 @@ async function addMovie(){
     genres: [...new Set([...(info?.genres || []), ...addSel])],
     addedBy: me, added: Date.now(), watched: false, votes: {}
   };
-  if (omdb() && !info) toast("OMDb didn't find it — added with search links");
   await store.set("movies/" + uid(), m);
-  $("#tIn").value = ""; $("#yIn").value = ""; addSel.clear(); renderAddGenres();
-  $("#addBtn").disabled = false; $("#addBtn").textContent = "+ Add movie";
+  $("#a-title").value = ""; $("#a-year").value = ""; addSel.clear();
+  b.disabled = false; b.textContent = "Add to the list";
+  render();
+  osd(omdb() && !info ? "Added. OMDb didn’t find it" : `Added: ${m.title}`);
+  $("#a-title").focus({ preventScroll: true });
 }
-$("#addBtn").onclick = addMovie;
-$("#tIn").onkeydown = $("#yIn").onkeydown = e => { if (e.key === "Enter") addMovie(); };
 
-// ---------- fill in / refresh IMDb + RT info ----------
-// Looks a movie up on OMDb and saves the info fields (never touches title, votes or watched).
-async function updateFromOmdb(id){
-  const m = state.movies[id]; if (!m) return false;
-  const info = await lookup(m.title, m.year, m.imdbID);
-  if (!info || !state.movies[id]) return false;   // not found, or deleted meanwhile
-  const fields = {
-    imdbID: info.imdbID, poster: info.poster, rt: info.rt,
-    imdbRating: info.imdbRating, runtime: info.runtime,
-    genres: [...new Set([...(m.genres || []), ...info.genres])]
-  };
-  if (!m.year && info.year) fields.year = info.year;   // so the decade filter works
-  // don't wipe existing values with blanks
-  for (const k of Object.keys(fields)) if (!fields[k] || (Array.isArray(fields[k]) && !fields[k].length)) delete fields[k];
-  return store.patch("movies/" + id, fields);
+// ---------- set up ----------
+function fillSetup(){
+  $("#u-name").value = me; $("#u-db").value = dbUrl; $("#u-omdb").value = omdbKey;
+  if (DEFAULT_OMDB_KEY) $("#u-omdb").placeholder = "Built-in key in use. Leave empty";
+  $("#u-welcome").hidden = !!me;
 }
-const missingInfo = () => Object.keys(state.movies).filter(id => !validId(state.movies[id].imdbID));
-let filling = false;
-async function fillMissing(){
-  if (!omdb()) return toast("Add an OMDb key in ⚙️ first");
-  if (filling) return;
-  const todo = missingInfo();
-  if (!todo.length) return toast("Everything's already filled in ✨");
-  filling = true; const b = $("#fillBtn"); b.disabled = true;
-  let n = 0;
-  for (let i = 0; i < todo.length; i++) {
-    b.textContent = `🔄 Looking up ${i + 1}/${todo.length}…`;
-    if (await updateFromOmdb(todo[i])) n++;
-    if (i < todo.length - 1) await sleep(300);
-  }
-  filling = false; b.disabled = false; render();
-  toast(`Updated ${n} of ${todo.length} movie${todo.length === 1 ? "" : "s"}${n < todo.length ? " (OMDb couldn't find the rest)" : ""}`);
+function renderSetupStatus(){
+  $("#u-status").textContent = syncError ? `Can’t reach the shared list (${syncError}). Showing the last known list.`
+    : store.remote() ? "Shared list: synced with friends every few seconds." : "This browser only. Add a database URL to share with friends.";
 }
-$("#fillBtn").onclick = fillMissing;
-
-// ---------- render list ----------
-function fillGenreSelect(sel, firstLabel){
-  const cur = sel.value;
-  sel.innerHTML = `<option value="">${firstLabel}</option>` + allGenres().map(g => `<option ${g === cur ? "selected" : ""}>${esc(g)}</option>`).join("");
+function saveName(){
+  const n = $("#u-name").value.trim();
+  if (!n) return $("#u-name").focus();
+  const first = !me;
+  me = n; ls.set("me", me);
+  osd(`Hi ${me}`);
+  if (first) go("menu"); else render();
 }
-function fillDecadeSelect(sel, firstLabel){
-  const cur = sel.value;
-  sel.innerHTML = `<option value="">${firstLabel}</option>` + allDecades().map(d => `<option ${d === cur ? "selected" : ""}>${d}</option>`).join("");
-}
-function render(){
-  $("#meName").textContent = me || "set name";
-  fillGenreSelect($("#fGenre"), "All genres");
-  fillGenreSelect($("#pGenre"), "🎲 Any genre (surprise me)");
-  fillDecadeSelect($("#fDecade"), "All decades");
-  fillDecadeSelect($("#pDecade"), "📅 Any decade");
-  const g = $("#fGenre").value, d = $("#fDecade").value, showW = $("#fWatched").checked, sort = $("#fSort").value;
-  let ms = Object.entries(state.movies).filter(([, m]) => (showW || !m.watched) && matches(m, g, d));
-  ms.sort(([, a], [, b]) => sort === "az" ? a.title.localeCompare(b.title) : sort === "new" ? b.added - a.added : (a.watched - b.watched) || score(b) - score(a));
-  const myKey = me ? keyOf(me) : "";
-  const missing = missingInfo().length, fb = $("#fillBtn");
-  fb.hidden = !omdb() || (!missing && !filling);
-  if (!filling) fb.textContent = `🔄 Fill in missing info (${missing})`;
-  $("#list").innerHTML = ms.length ? ms.map(([rawId, m]) => {
-    const id = esc(rawId);
-    const t = tally(m), mine = m.votes?.[myKey]?.v;
-    const voters = Object.values(m.votes || {}).map(v => `${esc(v.n)} ${VOTES.find(x => x.k === v.v)?.label.split(" ")[0] || ""}`).join(" · ");
-    return `<div class="movie ${m.watched ? "watched" : ""} ${t.veto ? "vetoed" : ""}">
-      ${m.poster ? `<img class="poster" src="${esc(m.poster)}" alt="" loading="lazy">` : `<div class="poster">🎞️</div>`}
-      <div class="info">
-        <div class="title">${esc(m.title)} ${m.year ? `<span class="small">(${esc(m.year)})</span>` : ""}</div>
-        <div class="meta">${esc((m.genres || []).join(", ") || "no genre")}${m.runtime ? " · " + esc(m.runtime) : ""} · added by ${esc(m.addedBy)}</div>
-        <div class="links">
-          <a href="${esc(imdbLink(m))}" target="_blank" rel="noopener">IMDb${m.imdbRating ? " ⭐ " + esc(m.imdbRating) : " ↗"}</a>
-          <a href="${esc(rtLink(m))}" target="_blank" rel="noopener">${m.rt ? `🍅 <span class="rt">${esc(m.rt)}</span>` : "Rotten Tomatoes ↗"}</a>
-        </div>
-        <div class="votes">${VOTES.map(v => `<button class="v ${v.k} ${mine === v.k ? "on" : ""}" data-vote="${v.k}" data-id="${id}">${v.label}${t[v.k] ? " " + t[v.k] : ""}</button>`).join("")}</div>
-        ${voters ? `<div class="who">${voters}</div>` : ""}
-      </div>
-      <div class="actions">
-        ${omdb() ? `<button class="ic" title="Refresh IMDb / Rotten Tomatoes info" data-refresh="${id}">↻</button>` : ""}
-        <button class="ic" title="${m.watched ? "Un-watch" : "Cross off (watched)"}" data-watch="${id}">${m.watched ? "↩️" : "✅"}</button>
-        <button class="ic" title="Delete" data-del="${id}">🗑️</button>
-      </div>
-    </div>`;
-  }).join("") : `<div class="empty">${Object.keys(state.movies).length ? "Nothing matches this filter." : "No movies yet — add the first one above! 🍿"}</div>`;
-  updatePickCount();
-}
-$("#list").onclick = e => {
-  const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.vote) {
-    if (!me) return askName();
-    const id = b.dataset.id, k = keyOf(me), cur = state.movies[id]?.votes?.[k]?.v;
-    store.set(`movies/${id}/votes/${k}`, cur === b.dataset.vote ? null : { n: me, v: b.dataset.vote });
-  } else if (b.dataset.watch) {
-    const id = b.dataset.watch; store.set(`movies/${id}/watched`, !state.movies[id].watched);
-  } else if (b.dataset.del) {
-    const m = state.movies[b.dataset.del];
-    if (confirm(`Delete "${m.title}" for everyone?`)) store.set("movies/" + b.dataset.del, null);
-  } else if (b.dataset.refresh) {
-    b.disabled = true; b.textContent = "⏳";
-    updateFromOmdb(b.dataset.refresh).then(ok => {
-      toast(ok ? "Info refreshed ✨" : "OMDb couldn't find it — try adding the year");
-      render();
-    });
-  }
-};
-["#fGenre", "#fDecade", "#fSort", "#fWatched"].forEach(s => $(s).onchange = render);
-
-// ---------- random pick ----------
-function candidates(){
-  const g = $("#pGenre").value, d = $("#pDecade").value;
-  return Object.entries(state.movies).filter(([, m]) => !m.watched && !tally(m).veto && matches(m, g, d));
-}
-function noMatchMsg(){
-  const g = $("#pGenre").value, d = $("#pDecade").value;
-  if (!Object.values(state.movies).some(m => !m.watched)) return "😶 The list is empty — add some movies first!";
-  if (!g && !d) return "🚫 Everything left has been vetoed. Time to negotiate (or add more movies)!";
-  const what = [d, g].filter(Boolean).join(" ");
-  return `🤔 No ${what} movies in the hat (or they're all vetoed). Try another ${g && d ? "genre or decade" : d ? "decade" : "genre"}!`;
-}
-function updatePickCount(){
-  const c = candidates(), vetoed = Object.values(state.movies).filter(m => !m.watched && tally(m).veto).length;
-  $("#pCount").textContent = `${c.length} movie${c.length === 1 ? "" : "s"} in the hat${vetoed ? ` · ${vetoed} vetoed & skipped` : ""}.`;
-}
-$("#pGenre").onchange = $("#pDecade").onchange = updatePickCount;
-function weightedPick(list){
-  if (!$("#pWeight").checked) return list[Math.floor(Math.random() * list.length)];
-  const total = list.reduce((s, [, m]) => s + weight(m), 0);
-  let r = Math.random() * total;
-  for (const x of list) { r -= weight(x[1]); if (r <= 0) return x; }
-  return list.at(-1);
-}
-let lastPick = null;
-$("#pickBtn").onclick = () => {
-  const list = candidates(), el = $("#pickName"), ex = $("#pickExtra"), btn = $("#pickBtn");
-  if (btn.disabled) return;
-  ex.innerHTML = "";
-  if (!list.length) { el.className = ""; el.textContent = noMatchMsg(); return; }
-  const [id, m] = weightedPick(list);
-  lastPick = id; btn.disabled = true;
-  el.className = "spin"; let i = 0, delay = 50;
-  const tick = () => {
-    el.textContent = list[Math.floor(Math.random() * list.length)][1].title;
-    if (++i < 22) { delay *= 1.12; setTimeout(tick, delay); }
-    else {
-      btn.disabled = false;
-      el.className = "done"; el.textContent = "🎉 " + m.title;
-      const t = tally(m);
-      ex.innerHTML = `<div class="small">${esc((m.genres || []).join(", "))} ${m.rt ? "· 🍅 " + esc(m.rt) : ""} · 😍 ${t.love} 🙂 ${t.sure} 😒 ${t.nah}</div>
-        <div class="row" style="margin-top:12px;justify-content:center">
-          <a class="btn ghost" style="text-decoration:none;flex:0" href="${esc(imdbLink(m))}" target="_blank" rel="noopener">IMDb</a>
-          <button class="btn" style="flex:0;white-space:nowrap" id="markW">✅ We watched it</button>
-        </div>`;
-      $("#markW").onclick = () => { store.set(`movies/${lastPick}/watched`, true); toast("Crossed off! 🍿"); ex.innerHTML = ""; };
-    }
-  };
-  tick();
-};
-
-// ---------- tabs ----------
-document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
-  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
-  $("#tab-list").hidden = t.dataset.tab !== "list";
-  $("#tab-pick").hidden = t.dataset.tab !== "pick";
-  updatePickCount();
-});
-
-// ---------- name ----------
-function askName(){ $("#nameIn").value = me; $("#nameDlg").showModal(); $("#nameIn").focus(); }
-$("#nameOk").onclick = () => {
-  const n = $("#nameIn").value.trim(); if (!n) return;
-  me = n; ls.set("me", me); $("#nameDlg").close(); render();
-};
-$("#nameIn").onkeydown = e => { if (e.key === "Enter") $("#nameOk").click(); };
-$("#meBtn").onclick = askName;
-
-// ---------- settings ----------
-$("#setBtn").onclick = () => {
-  $("#dbIn").value = dbUrl; $("#omdbIn").value = omdbKey;
-  if (DEFAULT_OMDB_KEY) $("#omdbIn").placeholder = "Built-in key in use — leave empty";
-  if (DEFAULT_DB_URL) $("#dbHelp").textContent = "The group's shared database is built into this page — you don't need to change this.";
-  $("#setDlg").showModal();
-};
-$("#setClose").onclick = () => $("#setDlg").close();
-$("#setSave").onclick = async () => {
-  const newDb = cleanUrl($("#dbIn").value);
-  if (newDb && !/^https:\/\/.+(firebaseio\.com|firebasedatabase\.app)$/.test(newDb)) return toast("That doesn't look like a Firebase DB URL");
-  const switching = newDb !== dbUrl;
-  if (switching && newDb && !dbUrl && Object.keys(state.movies).length && confirm("Copy your local movies into the shared list?")) {
+async function saveSettings(){
+  const newDb = cleanUrl($("#u-db").value);
+  if (newDb && !/^https:\/\/.+(firebaseio\.com|firebasedatabase\.app)$/.test(newDb)) return osd("That isn’t a Firebase URL");
+  if (newDb !== dbUrl && newDb && !dbUrl && films().length && confirm("Copy your films into the shared list?")) {
     const local = state.movies; dbUrl = newDb; ls.set("db", dbUrl);
     try { await store.load(); } catch {}
     for (const [id, m] of Object.entries(local)) await store.set("movies/" + id, m);
   }
   dbUrl = newDb; ls.set("db", dbUrl);
-  omdbKey = $("#omdbIn").value.trim(); ls.set("omdb", omdbKey);
+  omdbKey = $("#u-omdb").value.trim(); ls.set("omdb", omdbKey);
   if (store.remote()) await store.set("config/omdb", omdbKey || null);
-  $("#setDlg").close(); renderAddGenres(); refresh(); toast("Saved ✨");
-};
-$("#shareBtn").onclick = async () => {
-  const db = cleanUrl($("#dbIn").value) || dbUrl;
-  if (!db) return toast("Add a shared database URL first");
-  // values built into the page don't need to travel in the link
+  await refresh();
+  osd("Saved");
+}
+async function share(){
+  const db = cleanUrl($("#u-db").value) || dbUrl;
+  if (!db) return osd("Add a database URL first");
   const u = new URL(location.href.split("?")[0]);
   if (db !== cleanUrl(DEFAULT_DB_URL)) u.searchParams.set("db", db);
-  const k = $("#omdbIn").value.trim() || omdbKey; if (k && k !== DEFAULT_OMDB_KEY) u.searchParams.set("key", k);
-  try { await navigator.clipboard.writeText(u.toString()); toast("Invite link copied 📋"); }
+  const k = $("#u-omdb").value.trim() || omdbKey; if (k && k !== DEFAULT_OMDB_KEY) u.searchParams.set("key", k);
+  try { await navigator.clipboard.writeText(u.toString()); osd("Invite link copied"); }
   catch { prompt("Copy this link:", u.toString()); }
-};
+}
 
-// ---------- boot ----------
-renderAddGenres();
-refresh().then(() => { if (!me) askName(); });
-// skip a refresh while a dialog or dropdown is open, so it doesn't get reset under your finger
-setInterval(() => { if (store.remote() && !document.hidden && !document.querySelector("dialog[open]") && document.activeElement?.tagName !== "SELECT") refresh(); }, 5000);
+// ---------- events ----------
+$("#stage").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.go) return go(b.dataset.go, { resetPage: b.dataset.go === "scenes" && screen === "menu" });
+  if (b.dataset.chapter) return go("chapter", { id: b.dataset.chapter });
+  if (b.dataset.g) { const g = b.dataset.g; addSel.has(g) ? addSel.delete(g) : addSel.add(g); b.setAttribute("aria-pressed", addSel.has(g)); return; }
+  if (b.id === "prev") { page = Math.max(0, page - 1); return render(); }
+  if (b.id === "next") { page++; return render(); }
+  if (b.dataset.vote) {
+    if (!me) { osd("Tell us your name first"); return go("setup"); }
+    const k = keyOf(me), cur = state.movies[chapterId]?.votes?.[k]?.v, v = b.dataset.vote;
+    store.set(`movies/${chapterId}/votes/${k}`, cur === v ? null : { n: me, v });
+    return osd(cur === v ? "Vote removed" : "Vote: " + VOTES.find(x => x.k === v).label);
+  }
+  if (b.hasAttribute("data-watch")) { const w = !state.movies[chapterId].watched; store.set(`movies/${chapterId}/watched`, w); return osd(w ? "Crossed off" : "Back on the list"); }
+  if (b.hasAttribute("data-refresh")) { b.disabled = true; b.textContent = "Looking up…"; updateFromOmdb(chapterId).then(ok => { osd(ok ? "Info refreshed" : "OMDb couldn’t find it. Try adding the year"); render(); }); return; }
+  if (b.hasAttribute("data-del")) { const m = state.movies[chapterId]; if (confirm(`Delete "${m.title}" for everyone?`)) { store.set("movies/" + chapterId, null); go("scenes"); osd("Deleted"); } return; }
+  if (b.hasAttribute("data-spin")) return spin();
+  if (b.hasAttribute("data-pick-watched")) { if (lastPick) { store.set(`movies/${lastPick}/watched`, true); osd("Crossed off. Enjoy the film"); resetPick(); render(); } return; }
+  if (b.id === "a-add") return addMovie();
+  if (b.id === "a-fill") return fillMissing();
+  if (b.id === "u-name-save") return saveName();
+  if (b.id === "u-save") return saveSettings();
+  if (b.id === "u-share") return share();
+});
+["#f-genre", "#f-decade", "#f-sort", "#f-watched"].forEach(s => $(s).addEventListener("change", () => { page = 0; render(); }));
+["#p-genre", "#p-decade"].forEach(s => $(s).addEventListener("change", () => { resetPick(); render(); }));
+$("#a-title").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addMovie(); } });
+$("#a-year").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addMovie(); } });
+// preventDefault stops the same Enter press from also "clicking" whatever gets focus next
+$("#u-name").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); saveName(); } });
+
+// a remote control: arrows move the highlight, Escape goes back
+document.addEventListener("keydown", e => {
+  const t = e.target, typing = t.matches && t.matches("input, select, textarea");
+  if (e.key === "Escape" || (e.key === "Backspace" && !typing)) {
+    e.preventDefault();
+    if (screen === "chapter") go("scenes"); else if (screen !== "menu") go("menu");
+    return;
+  }
+  if (typing || !["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  const items = $$(`#s-${screen} [data-nav]`).filter(el => !el.disabled && el.offsetParent !== null);
+  if (!items.length) return;
+  e.preventDefault();
+  const i = items.indexOf(document.activeElement);
+  const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
+  items[(i + step + items.length) % items.length].focus({ preventScroll: true });
+});
+
+// ---------- fitting the page into the TV in the photo ----------
+function solve(A, b){
+  const n = b.length;
+  for (let i = 0; i < n; i++) {
+    let p = i; for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;
+    [A[i], A[p]] = [A[p], A[i]]; [b[i], b[p]] = [b[p], b[i]];
+    for (let r = i + 1; r < n; r++) { const f = A[r][i] / A[i][i]; for (let c = i; c < n; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; }
+  }
+  const x = new Array(n);
+  for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let c = i + 1; c < n; c++) s -= A[i][c] * x[c]; x[i] = s / A[i][i]; }
+  return x;
+}
+function homography(src, dst){
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = src[i], [u, v] = dst[i];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+  }
+  const h = solve(A, b);
+  return [h[0], h[3], 0, h[6], h[1], h[4], 0, h[7], 0, 0, 1, 0, h[2], h[5], 0, 1];
+}
+function layout(){
+  const vw = innerWidth, vh = innerHeight, C = PHOTO.corners;
+  const s = Math.max(vw / PHOTO.w, vh / PHOTO.h);
+  const ox = (vw - PHOTO.w * s) / 2, oy = (vh - PHOTO.h * s) / 2;
+  const q = ["tl", "tr", "br", "bl"].map(k => [ox + C[k][0] * PHOTO.w * s, oy + C[k][1] * PHOTO.h * s]);
+  const fits = q.every(([x, y]) => x >= 0 && x <= vw && y >= 0 && y <= vh);
+  const tv = fits && (q[1][0] - q[0][0]) / 720 >= 0.9;
+  document.body.classList.toggle("tv", tv);
+  document.body.classList.toggle("phone", !tv);
+  if (tv) {
+    for (const el of [$("#bg"), $("#glass")]) {
+      el.style.width = PHOTO.w * s + "px"; el.style.height = PHOTO.h * s + "px";
+      el.style.transform = `translate(${ox}px, ${oy}px)`;
+    }
+    $("#glass").style.clipPath = `polygon(${q.map(([x, y]) => `${x - ox}px ${y - oy}px`).join(",")})`;
+    $("#wrap").style.transform = `matrix3d(${homography([[0, 0], [720, 0], [720, 540], [0, 540]], q).join(",")})`;
+  } else {
+    // phones: just the screen, with the photo's own glass reflections stretched over it
+    const g = $("#glassph"), W = $("#stage").clientWidth, H = $("#stage").clientHeight;
+    const rw = (C.tr[0] - C.tl[0]) * PHOTO.w, rh = (C.bl[1] - C.tl[1]) * PHOTO.h, k = Math.max(W / rw, H / rh);
+    g.style.backgroundImage = "url(tv.jpg)";
+    g.style.backgroundSize = `${PHOTO.w * k}px ${PHOTO.h * k}px`;
+    g.style.backgroundPosition = `${-C.tl[0] * PHOTO.w * k + (W - rw * k) / 2}px ${-C.tl[1] * PHOTO.h * k + (H - rh * k) / 2}px`;
+  }
+}
+addEventListener("resize", layout);
+
+// ---------- start ----------
+layout();
+go(me ? "menu" : "setup");
+refresh();
+setInterval(() => {
+  const a = document.activeElement;
+  if (store.remote() && !document.hidden && !spinning && !(a && a.matches && a.matches("input, select"))) refresh();
+}, 5000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && store.remote()) refresh(); });
 })();
 </script>
