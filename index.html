@@ -636,9 +636,11 @@ function renderChapter(){
 
 // ---------- play ----------
 let spinning = false, lastPick = null;
+// Films someone has seen too recently: out of the hat for tonight only (until the page is reloaded).
+const skipped = new Set();
 function candidates(){
   const g = $("#p-genre").value, d = $("#p-decade").value;
-  return films().filter(([, m]) => !m.watched && !tally(m).veto && matches(m, g, d));
+  return films().filter(([id, m]) => !m.watched && !tally(m).veto && !skipped.has(id) && matches(m, g, d));
 }
 function weightedPick(list){
   if (!$("#p-weight").checked) return list[Math.floor(Math.random() * list.length)];
@@ -650,6 +652,7 @@ function weightedPick(list){
 function noMatchMsg(){
   const g = $("#p-genre").value, d = $("#p-decade").value;
   if (!films().some(([, m]) => !m.watched)) return "The list is empty. Add some films first!";
+  if (skipped.size && !films().some(([id, m]) => !m.watched && !tally(m).veto && !skipped.has(id))) return "You’ve seen everything left too recently. Add some new films!";
   if (!g && !d) return "Everything left has been vetoed. Time to negotiate.";
   return `No ${[d, g].filter(Boolean).join(" ")} films in the hat. Try another ${g && d ? "genre or decade" : d ? "decade" : "genre"}.`;
 }
@@ -662,11 +665,13 @@ function renderPlay(){
   fillSelect($("#p-genre"), "Any genre", allGenres());
   fillSelect($("#p-decade"), "Any decade", allDecades());
   const c = candidates(), vetoed = films().filter(([, m]) => !m.watched && tally(m).veto).length;
-  $("#p-count").textContent = `${c.length} film${c.length === 1 ? "" : "s"} in the hat${vetoed ? ` · ${vetoed} vetoed and skipped` : ""}`;
+  const recent = films().filter(([id, m]) => skipped.has(id) && !m.watched).length;
+  $("#p-count").textContent = `${c.length} film${c.length === 1 ? "" : "s"} in the hat${vetoed ? ` · ${vetoed} vetoed and skipped` : ""}${recent ? ` · ${recent} seen too recently` : ""}`;
   if (spinning) return;
   const acts = $("#p-actions");
   if (lastPick && state.movies[lastPick]) {
     acts.innerHTML = `<button class="btn" data-nav data-k="seen" data-pick-watched>We watched it</button>
+      <button class="btn ghost" data-nav data-k="recent" data-pick-recent>Seen it too recently</button>
       <button class="btn ghost" data-nav data-k="again" data-spin>Spin again</button>
       <button class="btn ghost" data-nav data-k="open" data-chapter="${esc(lastPick)}">Open chapter</button>`;
   } else {
@@ -795,6 +800,7 @@ $("#stage").addEventListener("click", e => {
   if (b.hasAttribute("data-refresh")) { b.disabled = true; b.textContent = "Looking up…"; updateFromOmdb(chapterId).then(ok => { osd(ok ? "Info refreshed" : "OMDb couldn’t find it. Try adding the year"); render(); }); return; }
   if (b.hasAttribute("data-del")) { const m = state.movies[chapterId]; if (confirm(`Delete "${m.title}" for everyone?`)) { store.set("movies/" + chapterId, null); go("scenes"); osd("Deleted"); } return; }
   if (b.hasAttribute("data-spin")) return spin();
+  if (b.hasAttribute("data-pick-recent")) { if (lastPick) { skipped.add(lastPick); osd("Skipped for tonight"); lastPick = null; spin(); } return; }
   if (b.hasAttribute("data-pick-watched")) { if (lastPick) { store.set(`movies/${lastPick}/watched`, true); osd("Crossed off. Enjoy the film"); resetPick(); render(); } return; }
   if (b.id === "a-add") return addMovie();
   if (b.id === "a-fill") return fillMissing();
