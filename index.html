@@ -24,10 +24,22 @@
   #wrap{position:absolute;left:0;top:0;width:720px;height:540px;transform-origin:0 0}
   #stage{position:relative;width:720px;height:540px;border-radius:35px;overflow:hidden;background:var(--paper)}
   .fx{position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:5;
-    background:repeating-linear-gradient(0deg,rgba(25,10,35,.07) 0 1px,rgba(0,0,0,0) 1px 2.4px),
+    background:repeating-linear-gradient(0deg,rgba(25,10,35,.11) 0 1px,rgba(0,0,0,0) 1px 2.4px),
                radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 62%,rgba(12,6,18,.2) 100%);
     box-shadow:inset 0 0 30px rgba(0,0,0,.32),inset 0 0 5px rgba(0,0,0,.55)}
   .warm{position:absolute;inset:0;pointer-events:none;z-index:4;background:#fff2e4;mix-blend-mode:multiply}
+  /* the picture as a CRT draws it: soft, with colour fringes */
+  :root{--crt:blur(.4px) drop-shadow(1px 0 0 rgba(255,20,60,.34)) drop-shadow(-1px 0 0 rgba(0,140,255,.34)) saturate(1.12) contrast(1.04)}
+  .scr{filter:var(--crt)}
+  /* phosphor stripes, grain, and the bright band a camera catches rolling down a CRT */
+  .mask{position:absolute;inset:0;pointer-events:none;z-index:5;mix-blend-mode:multiply;
+    background:repeating-linear-gradient(90deg,rgba(255,70,70,.09) 0 1px,rgba(70,255,70,.09) 1px 2px,rgba(70,70,255,.09) 2px 3px)}
+  .noise{position:absolute;inset:-50%;pointer-events:none;z-index:5;opacity:.07;animation:grain .5s steps(5) infinite;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-7%,4%)}40%{transform:translate(5%,-6%)}60%{transform:translate(-3%,8%)}80%{transform:translate(8%,-2%)}}
+  .roll{position:absolute;left:0;right:0;top:-30%;height:30%;pointer-events:none;z-index:5;animation:roll 8s linear infinite;
+    background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.07) 50%,rgba(255,255,255,0))}
+  @keyframes roll{to{transform:translateY(433%)}}
   .glassph{display:none;position:absolute;inset:0;pointer-events:none;z-index:6;mix-blend-mode:screen;opacity:.3;filter:contrast(1.6) brightness(.95);background-repeat:no-repeat}
 
   /* ---------- screens ---------- */
@@ -155,6 +167,13 @@
   body.phone #wrap{position:fixed;inset:max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom));width:auto;height:auto;transform:none!important}
   body.phone #stage{width:100%;height:100%;border-radius:28px}
   body.phone .glassph{display:block}
+  body.phone{--crt:blur(.6px) drop-shadow(1.4px 0 0 rgba(255,20,60,.4)) drop-shadow(-1.4px 0 0 rgba(0,140,255,.4)) saturate(1.15) contrast(1.05)}
+  body.phone .fx{background:repeating-linear-gradient(0deg,rgba(25,10,35,.18) 0 1px,rgba(0,0,0,0) 1px 3px),
+      radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 52%,rgba(12,6,18,.34) 100%),
+      linear-gradient(125deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,0) 35%);
+    box-shadow:inset 0 0 55px rgba(0,0,0,.45),inset 0 0 8px rgba(0,0,0,.6)}
+  body.phone .mask{background:repeating-linear-gradient(90deg,rgba(255,70,70,.12) 0 1px,rgba(70,255,70,.12) 1px 2px,rgba(70,70,255,.12) 2px 3px)}
+  body.phone .noise{opacity:.09}
   body.phone .scr{overflow-y:auto;padding:18px 18px 26px;-webkit-overflow-scrolling:touch}
   body.phone .scr.on>*{flex-shrink:0}
   body.phone #s-menu.on{display:flex;flex-direction:column;gap:6px}
@@ -171,12 +190,14 @@
   body.phone .head .script{font-size:44px}
   body.phone .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;flex:none}
   body.phone .poster{max-height:none}
-  body.phone .chap{grid-template-columns:1fr;gap:14px}
+  body.phone .chap{grid-template-columns:1fr;gap:14px;flex:none}
+  body.phone .form{flex:none;overflow:visible}
+  body.phone .playbox{flex:none;padding:10px 0}
   body.phone .chap .poster{width:46%;justify-self:start}
   body.phone .votes{grid-template-columns:1fr}
   body.phone .pick .script{font-size:52px}
   body.phone #osd{right:18px;top:14px}
-  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}.noise,.roll{animation:none}}
 </style>
 </head>
 <body>
@@ -303,6 +324,9 @@
 
       <div id="osd" role="status" aria-live="polite"></div>
       <div class="warm"></div>
+      <div class="mask"></div>
+      <div class="noise"></div>
+      <div class="roll"></div>
       <div class="glassph" id="glassph"></div>
       <div class="fx"></div>
     </div>
