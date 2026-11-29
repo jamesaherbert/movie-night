@@ -451,6 +451,7 @@ const votesOf = d => parseInt(String(d.imdbVotes || "").replace(/\D/g, ""), 10) 
 // A title search finds several films ("When Harry Met Sally" is also a 2018 short), so look at the
 // closest matches and keep the best-known one: the most IMDb votes.
 async function bestMatch(title, y){
+  title = title.replace(/[‘’ʼ`´]/g, "'").replace(/[“”]/g, '"');  // phones type curly quotes; OMDb only knows straight ones
   const s = await omdbGet(`&s=${encodeURIComponent(title)}&type=movie${y ? "&y=" + y : ""}`);
   const hits = s.Response === "True" ? s.Search || [] : [];
   const want = normTitle(title);
