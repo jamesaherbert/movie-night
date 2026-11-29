@@ -303,6 +303,7 @@
             <label class="field">Your name<input id="u-name" maxlength="24" autocomplete="nickname"></label>
             <button class="btn" id="u-name-save" data-nav>Save name</button>
           </div>
+          <div id="u-advanced" style="display:contents">
           <label class="field">Shared database URL (Firebase)<input id="u-db" placeholder="https://your-project-default-rtdb.europe-west1.firebasedatabase.app"></label>
           <label class="field">OMDb key (posters, genres and scores)<input id="u-omdb" placeholder="optional"></label>
           <div class="row"><button class="btn ghost" id="u-save" data-nav>Save settings</button><button class="btn ghost" id="u-share" data-nav>Copy invite link</button></div>
@@ -316,6 +317,7 @@
               <li>Copy the invite link and send it to your friends.</li>
             </ol>
           </details>
+          </div>
         </div>
         <div class="foot">
           <button class="link" data-nav data-go="menu"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Main Menu</button>
@@ -736,6 +738,8 @@ function fillSetup(){
   $("#u-name").value = me; $("#u-db").value = dbUrl; $("#u-omdb").value = omdbKey;
   if (DEFAULT_OMDB_KEY) $("#u-omdb").placeholder = "Built-in key in use. Leave empty";
   $("#u-welcome").hidden = !!me;
+  // With the database built in, friends only need their name; the rest is for whoever hosts the page.
+  $("#u-advanced").hidden = !!DEFAULT_DB_URL;
 }
 function renderSetupStatus(){
   $("#u-status").textContent = syncError ? `Can’t reach the shared list (${syncError}). Showing the last known list.`
