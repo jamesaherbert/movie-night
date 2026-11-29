@@ -130,6 +130,11 @@
   .ext{display:flex;gap:18px;flex-wrap:wrap}
   .ext a{display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:600;color:var(--purple);text-decoration:none;min-height:30px}
   .ext a:hover{color:var(--red)}
+  .chap .ext{gap:4px 14px}
+  .chap .ext a{font-size:15px}
+  .about{margin:0 0 2px;font-size:15px;font-style:italic;line-height:1.3;color:var(--grey);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  body.phone .about{display:block;-webkit-line-clamp:unset;font-size:15.5px}
+  body.phone .chap .ext{gap:6px 16px}
   .votes{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-top:4px}
   .votes .mi .lab{font-size:19px}
   .votes .mi.veto .lab{color:var(--red-dk)}
@@ -168,11 +173,13 @@
   body.phone #stage{width:100%;height:100%;border-radius:28px}
   body.phone .glassph{display:block}
   /* phones: a light touch of old TV, but text stays sharp and easy to read */
-  body.phone .glassph{opacity:.12}
-  body.phone{--crt:drop-shadow(.5px 0 0 rgba(255,20,60,.16)) drop-shadow(-.5px 0 0 rgba(0,140,255,.16)) saturate(1.04)}
-  body.phone .fx{background:repeating-linear-gradient(0deg,rgba(25,10,35,.045) 0 1px,rgba(0,0,0,0) 1px 4px),
-      radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 65%,rgba(12,6,18,.14) 100%);
-    box-shadow:inset 0 0 30px rgba(0,0,0,.22),inset 0 0 5px rgba(0,0,0,.35)}
+  body.phone .glassph{opacity:.2}
+  /* glare on the curved glass: a soft window reflection top-left, a faint diagonal streak, a lit top edge */
+  body.phone .fx::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(ellipse 80% 34% at 14% 3%,rgba(255,255,255,.55) 0%,rgba(255,255,255,.22) 42%,rgba(255,255,255,0) 70%),
+               linear-gradient(116deg,rgba(255,255,255,0) 50%,rgba(255,255,255,.22) 55%,rgba(255,255,255,.08) 60%,rgba(255,255,255,0) 64%),
+               linear-gradient(116deg,rgba(255,255,255,0) 66%,rgba(255,255,255,.1) 68%,rgba(255,255,255,0) 70%),
+               radial-gradient(ellipse 120% 60% at 90% 108%,rgba(20,10,30,.10),rgba(20,10,30,0) 70%)}
   body.phone .mask{background:none}
   body.phone .noise,body.phone .roll{display:none}
   body.phone .scr{overflow-y:auto;padding:18px 18px 26px;-webkit-overflow-scrolling:touch}
@@ -465,8 +472,10 @@ async function lookup(title, year, imdbID){
       poster: d.Poster && d.Poster !== "N/A" ? d.Poster : "",
       rt: rt ? rt.Value : "",
       imdbRating: d.imdbRating && d.imdbRating !== "N/A" ? d.imdbRating : "",
+      metascore: /^\d+$/.test(d.Metascore || "") ? d.Metascore : "",
       genres: (d.Genre || "").split(",").map(s => s.trim()).filter(Boolean),
-      runtime: d.Runtime && d.Runtime !== "N/A" ? d.Runtime : ""
+      runtime: d.Runtime && d.Runtime !== "N/A" ? d.Runtime : "",
+      plot: d.Plot && d.Plot !== "N/A" ? d.Plot : ""
     };
   } catch { return null; }
 }
@@ -476,6 +485,7 @@ async function updateFromOmdb(id){
   if (!info || !state.movies[id]) return false;
   const fields = {
     imdbID: info.imdbID, poster: info.poster, rt: info.rt, imdbRating: info.imdbRating, runtime: info.runtime,
+    metascore: info.metascore, plot: info.plot,
     genres: [...new Set([...(m.genres || []), ...info.genres])]
   };
   if (!m.year && info.year) fields.year = info.year;
@@ -511,6 +521,8 @@ const score = m => { const t = tally(m); return t.love * 3 + t.sure - t.nah - t.
 const weight = m => { const t = tally(m); return Math.max(0.5, 1 + t.love * 3 + t.sure - t.nah); };
 const imdbLink = m => validId(m.imdbID) ? `https://www.imdb.com/title/${m.imdbID}/` : `https://www.imdb.com/find/?q=${encodeURIComponent(m.title + (m.year ? " " + m.year : ""))}`;
 const rtLink = m => `https://www.rottentomatoes.com/search?search=${encodeURIComponent(m.title)}`;
+const mcLink = m => `https://www.metacritic.com/search/${encodeURIComponent(m.title)}/?category=2`;
+const lbLink = m => validId(m.imdbID) ? `https://letterboxd.com/imdb/${m.imdbID}/` : `https://letterboxd.com/search/films/${encodeURIComponent(m.title)}/`;
 const voteLine = t => [t.love && `${t.love} very like`, t.sure && `${t.sure} sure`, t.nah && `${t.nah} would not`].filter(Boolean).join(" · ") || "No votes yet";
 const cast = () => {
   const names = new Map();
@@ -633,7 +645,10 @@ function renderChapter(){
         <div class="ext">
           <a href="${esc(imdbLink(m))}" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="#5b2b9e"/></svg>IMDb${m.imdbRating ? " " + esc(m.imdbRating) : ""}</a>
           <a href="${esc(rtLink(m))}" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="8" fill="#e2412b"/><path d="M8.5 5.5c1.5 1 2.5 1.2 3.5 1.2s2-.2 3.5-1.2M12 6.7V3.5" stroke="#3f8f5a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Rotten Tomatoes${m.rt ? " " + esc(m.rt) : ""}</a>
+          <a href="${esc(mcLink(m))}" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="#3f8f5a"/><path d="M7.5 16V8.5l4.5 5 4.5-5V16" stroke="#fff" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>Metacritic${/^\d+$/.test(m.metascore || "") ? " " + esc(m.metascore) : ""}</a>
+          <a href="${esc(lbLink(m))}" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="3.8" fill="#e2412b"/><circle cx="12" cy="12" r="3.8" fill="#3f8f5a"/><circle cx="18.5" cy="12" r="3.8" fill="#2f6a7a"/></svg>Letterboxd</a>
         </div>
+        ${typeof m.plot === "string" && m.plot ? `<p class="about">${esc(m.plot)}</p>` : ""}
         <div class="caps" style="font-size:12px;letter-spacing:.24em;color:var(--mauve);margin-top:4px">Your vote</div>
         <div class="votes" role="group" aria-label="Your vote">
           ${VOTES.map(v => `<button class="mi ${v.k === "veto" ? "veto" : ""} ${mine === v.k ? "sel" : ""}" data-nav data-k="vote-${v.k}" data-vote="${v.k}" aria-pressed="${mine === v.k}">
@@ -742,6 +757,7 @@ async function addMovie(){
     title: info?.title || title, year: info?.year || year,
     imdbID: info?.imdbID || "", poster: info?.poster || "", rt: info?.rt || "",
     imdbRating: info?.imdbRating || "", runtime: info?.runtime || "",
+    metascore: info?.metascore || "", plot: info?.plot || "",
     genres: [...new Set([...(info?.genres || []), ...addSel])],
     addedBy: me, added: Date.now(), watched: false, votes: {}
   };
