@@ -172,16 +172,23 @@
   body.phone #wrap{position:fixed;inset:max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom));width:auto;height:auto;transform:none!important}
   body.phone #stage{width:100%;height:100%;border-radius:28px}
   body.phone .glassph{display:block}
-  /* phones: a light touch of old TV, but text stays sharp and easy to read */
-  body.phone .glassph{opacity:.2}
-  /* glare on the curved glass: a soft window reflection top-left, a faint diagonal streak, a lit top edge */
-  body.phone .fx::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-    background:radial-gradient(ellipse 80% 34% at 14% 3%,rgba(255,255,255,.55) 0%,rgba(255,255,255,.22) 42%,rgba(255,255,255,0) 70%),
-               linear-gradient(116deg,rgba(255,255,255,0) 50%,rgba(255,255,255,.22) 55%,rgba(255,255,255,.08) 60%,rgba(255,255,255,0) 64%),
-               linear-gradient(116deg,rgba(255,255,255,0) 66%,rgba(255,255,255,.1) 68%,rgba(255,255,255,0) 70%),
-               radial-gradient(ellipse 120% 60% at 90% 108%,rgba(20,10,30,.10),rgba(20,10,30,0) 70%)}
-  body.phone .mask{background:none}
-  body.phone .noise,body.phone .roll{display:none}
+  /* phones: a light touch of old TV with crisp text. No filters or blend modes over the scrolling page:
+     phones redraw those on every scroll, which blurs the text and makes sections pop in late. */
+  body.phone{--crt:none}
+  body.phone .scr{filter:none}
+  body.phone .glassph,body.phone .warm,body.phone .mask,body.phone .noise,body.phone .roll{display:none}
+  body.phone #stage{background:linear-gradient(#fff2e4,#fff2e4),var(--paper);background-blend-mode:multiply}
+  body.phone .fx{transform:translateZ(0);
+    background:repeating-linear-gradient(0deg,rgba(25,10,35,.04) 0 1px,rgba(0,0,0,0) 1px 4px),
+      radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(40,20,30,.2) 100%);
+    box-shadow:inset 0 0 34px rgba(0,0,0,.26),inset 0 0 5px rgba(0,0,0,.35)}
+  /* glare on the curved glass, fixed to the screen while the page scrolls underneath:
+     a broad soft sheen from the top left, and the blurred reflection of a window */
+  body.phone .fx::before{content:"";position:absolute;inset:0;border-radius:inherit;
+    background:radial-gradient(ellipse 95% 50% at 6% 0%,rgba(236,244,255,.55),rgba(236,244,255,.2) 42%,rgba(236,244,255,0) 72%)}
+  body.phone .fx::after{content:"";position:absolute;right:9%;top:7%;width:34%;height:17%;border-radius:18px;
+    background:linear-gradient(160deg,rgba(232,242,255,.85),rgba(232,242,255,.35));
+    transform:perspective(500px) rotateY(-14deg) rotate(-5deg);filter:blur(11px)}
   body.phone .scr{overflow-y:auto;padding:18px 18px 26px;-webkit-overflow-scrolling:touch}
   body.phone .scr.on>*{flex-shrink:0}
   body.phone #s-menu.on{display:flex;flex-direction:column;gap:6px}
@@ -445,7 +452,7 @@ async function refresh(){
 
 // ---------- OMDb ----------
 const validId = id => /^tt\d+$/.test(String(id || ""));
-const omdbGet = async q => (await fetch(`https://www.omdbapi.com/?apikey=${encodeURIComponent(omdb())}${q}`)).json();
+const omdbGet = async q => (await fetch(`https://www.omdbapi.com/?apikey=${encodeURIComponent(omdb())}${q}${q.startsWith("&i=") ? "&tomatoes=true" : ""}`)).json();
 const normTitle = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^(the|a|an) /, "").replace(/[^a-z0-9]+/g, "");
 const votesOf = d => parseInt(String(d.imdbVotes || "").replace(/\D/g, ""), 10) || 0;
 // A title search finds several films ("When Harry Met Sally" is also a 2018 short), so look at the
@@ -476,7 +483,8 @@ async function lookup(title, year, imdbID){
       metascore: /^\d+$/.test(d.Metascore || "") ? d.Metascore : "",
       genres: (d.Genre || "").split(",").map(s => s.trim()).filter(Boolean),
       runtime: d.Runtime && d.Runtime !== "N/A" ? d.Runtime : "",
-      plot: d.Plot && d.Plot !== "N/A" ? d.Plot : ""
+      plot: d.Plot && d.Plot !== "N/A" ? d.Plot : "",
+      rtUrl: /^https:\/\/(www\.)?rottentomatoes\.com\/m\//.test(d.tomatoURL || "") ? d.tomatoURL : ""
     };
   } catch { return null; }
 }
@@ -486,7 +494,7 @@ async function updateFromOmdb(id){
   if (!info || !state.movies[id]) return false;
   const fields = {
     imdbID: info.imdbID, poster: info.poster, rt: info.rt, imdbRating: info.imdbRating, runtime: info.runtime,
-    metascore: info.metascore, plot: info.plot,
+    metascore: info.metascore, plot: info.plot, rtUrl: info.rtUrl,
     genres: [...new Set([...(m.genres || []), ...info.genres])]
   };
   if (!m.year && info.year) fields.year = info.year;
@@ -521,7 +529,8 @@ const tally = m => { const t = { love: 0, sure: 0, nah: 0, veto: 0 }; Object.val
 const score = m => { const t = tally(m); return t.love * 3 + t.sure - t.nah - t.veto * 10; };
 const weight = m => { const t = tally(m); return Math.max(0.5, 1 + t.love * 3 + t.sure - t.nah); };
 const imdbLink = m => validId(m.imdbID) ? `https://www.imdb.com/title/${m.imdbID}/` : `https://www.imdb.com/find/?q=${encodeURIComponent(m.title + (m.year ? " " + m.year : ""))}`;
-const rtLink = m => `https://www.rottentomatoes.com/search?search=${encodeURIComponent(m.title)}`;
+// OMDb no longer has Rotten Tomatoes scores, but it does give the film's own page
+const rtLink = m => /^https:\/\/(www\.)?rottentomatoes\.com\/m\//.test(m.rtUrl || "") ? m.rtUrl : `https://www.rottentomatoes.com/search?search=${encodeURIComponent(m.title)}`;
 const mcLink = m => `https://www.metacritic.com/search/${encodeURIComponent(m.title)}/?category=2`;
 const lbLink = m => validId(m.imdbID) ? `https://letterboxd.com/imdb/${m.imdbID}/` : `https://letterboxd.com/search/films/${encodeURIComponent(m.title)}/`;
 const voteLine = t => [t.love && `${t.love} very like`, t.sure && `${t.sure} sure`, t.nah && `${t.nah} would not`].filter(Boolean).join(" · ") || "No votes yet";
@@ -539,7 +548,7 @@ const hueOf = s => hues[[...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0
 function posterHTML(m){
   const [a, b] = hueOf(m.title);
   const ph = `<span class="ph" style="background:linear-gradient(160deg,${a},${b})"><span class="y">${esc(String(m.year || "").slice(0, 4))}</span><span class="t">${esc(m.title)}</span></span>`;
-  return m.poster ? `${ph}<img src="${esc(m.poster)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ph;
+  return m.poster ? `${ph}<img src="${esc(m.poster)}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ph;
 }
 function scriptSize(title, base){ const n = title.length; return n > 34 ? base * 0.5 : n > 24 ? base * 0.62 : n > 16 ? base * 0.78 : base; }
 
@@ -758,7 +767,7 @@ async function addMovie(){
     title: info?.title || title, year: info?.year || year,
     imdbID: info?.imdbID || "", poster: info?.poster || "", rt: info?.rt || "",
     imdbRating: info?.imdbRating || "", runtime: info?.runtime || "",
-    metascore: info?.metascore || "", plot: info?.plot || "",
+    metascore: info?.metascore || "", plot: info?.plot || "", rtUrl: info?.rtUrl || "",
     genres: [...new Set([...(info?.genres || []), ...addSel])],
     addedBy: me, added: Date.now(), watched: false, votes: {}
   };
