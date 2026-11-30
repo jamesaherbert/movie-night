@@ -169,26 +169,31 @@
 
   /* ---------- phones and narrow windows: just the screen, full-bleed ---------- */
   body.phone #bg,body.phone #glass{display:none}
-  body.phone #wrap{position:fixed;inset:max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom));width:auto;height:auto;transform:none!important}
-  body.phone #stage{width:100%;height:100%;border-radius:28px}
+  body.phone #scene{background:#bcae9c}
+  body.phone #wrap{position:fixed;inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);padding:21px 17px 79px;width:auto;height:auto;transform:none!important}
+  body.phone #stage{width:100%;height:100%;border-radius:21px}
+  /* the TV front, rendered in Blender (crt/bezel.py) and fitted with 9-slice scaling: corners keep their shape,
+     straight edges stretch to suit any phone. Slices = plastic + the rounded chamfer, divided by 3 for CSS px. */
+  .bezel{display:none}
+  body.phone .bezel{display:block;position:fixed;inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);z-index:20;pointer-events:none;
+    border-style:solid;border-width:48.667px 44.667px 106.667px;border-image:url(crt-bezel.webp) 146 134 320 134 stretch}
   body.phone .glassph{display:block}
   /* phones: a light touch of old TV with crisp text. No filters or blend modes over the scrolling page:
      phones redraw those on every scroll, which blurs the text and makes sections pop in late. */
   body.phone{--crt:none}
   body.phone .scr{filter:none}
+  /* a slight CRT softness, drawn per letter (cheap) rather than as a filter over the scrolling page */
+  body.phone .scr{text-shadow:0 0 1px currentColor,.5px 0 0 rgba(255,20,60,.16),-.5px 0 0 rgba(0,140,255,.16)}
+  body.phone .scr .script{text-shadow:-3px 3px 0 var(--red),0 0 1.2px currentColor}
+  body.phone .poster img{filter:blur(.35px)}
   body.phone .glassph,body.phone .warm,body.phone .mask,body.phone .noise,body.phone .roll{display:none}
   body.phone #stage{background:linear-gradient(#fff2e4,#fff2e4),var(--paper);background-blend-mode:multiply}
+  /* reflections of the lamp and window in the curved glass, rendered with the bezel; fixed while the page scrolls */
+  body.phone .fx::after{content:"";position:absolute;inset:0;border-radius:inherit;background:url(crt-glass.webp) center/100% 100% no-repeat}
   body.phone .fx{transform:translateZ(0);
     background:repeating-linear-gradient(0deg,rgba(25,10,35,.04) 0 1px,rgba(0,0,0,0) 1px 4px),
       radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(40,20,30,.2) 100%);
     box-shadow:inset 0 0 34px rgba(0,0,0,.26),inset 0 0 5px rgba(0,0,0,.35)}
-  /* glare on the curved glass, fixed to the screen while the page scrolls underneath:
-     a broad soft sheen from the top left, and the blurred reflection of a window */
-  body.phone .fx::before{content:"";position:absolute;inset:0;border-radius:inherit;
-    background:radial-gradient(ellipse 95% 50% at 6% 0%,rgba(236,244,255,.55),rgba(236,244,255,.2) 42%,rgba(236,244,255,0) 72%)}
-  body.phone .fx::after{content:"";position:absolute;right:9%;top:7%;width:34%;height:17%;border-radius:18px;
-    background:linear-gradient(160deg,rgba(232,242,255,.85),rgba(232,242,255,.35));
-    transform:perspective(500px) rotateY(-14deg) rotate(-5deg);filter:blur(11px)}
   body.phone .scr{overflow-y:auto;padding:18px 18px 26px;-webkit-overflow-scrolling:touch}
   body.phone .scr.on>*{flex-shrink:0}
   body.phone #s-menu.on{display:flex;flex-direction:column;gap:6px}
@@ -213,56 +218,15 @@
   body.phone .pick .script{font-size:52px}
   body.phone #osd{right:18px;top:14px}
 
-  /* ---------- phones: make it read as a DVD menu on a TV ---------- */
-  /* the TV set: dark plastic bezel round the glass, a chin with a brand plate, power light and knobs */
-  body.phone #scene{background:radial-gradient(ellipse 120% 70% at 50% 40%,#2a1f24,#0d0a0c 75%)}
-  body.phone #wrap{inset:max(12px,env(safe-area-inset-top)) 10px calc(max(10px,env(safe-area-inset-bottom)) + 4px);
-    padding:13px 13px 58px;border-radius:38px;
-    background:linear-gradient(160deg,#3a3236 0%,#211c1f 38%,#151214 100%);
-    box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 6px rgba(0,0,0,.6)}
-  body.phone #stage{box-shadow:0 0 0 3px #0b090a,0 0 0 5px rgba(255,255,255,.05)}
-  .tvchin{display:none}
-  body.phone .tvchin{display:flex;position:absolute;left:24px;right:24px;bottom:12px;height:34px;align-items:center;justify-content:space-between;pointer-events:none}
-  .tvchin .brand{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:12px;letter-spacing:.42em;color:#b9adb3;text-transform:uppercase;padding:3px 10px;border:1px solid rgba(255,255,255,.14);border-radius:3px;background:linear-gradient(#2c2629,#1b1719)}
-  .tvchin .ctl{display:flex;align-items:center;gap:12px}
-  .tvchin .led{width:7px;height:7px;border-radius:50%;background:#ff3b30;box-shadow:0 0 6px 2px rgba(255,59,48,.65)}
-  .tvchin .knob{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a4246,#1a1618 70%);box-shadow:0 1px 2px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.12)}
+  /* ---------- phones: DVD menu touches ---------- */
 
-  /* poster backdrop behind the main menu, drifting slowly, like a real DVD menu */
-  .backdrop{display:none;position:absolute;inset:-6% -4%;z-index:0;pointer-events:none;overflow:hidden}
-  body.phone[data-screen="menu"] .backdrop.has{display:block}
-  .backdrop .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;opacity:.2;filter:grayscale(.35) sepia(.25);animation:drift 70s linear infinite alternate}
-  .backdrop img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;border-radius:2px}
-  .backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(243,240,238,.35),rgba(243,240,238,0) 30%,rgba(243,240,238,0) 70%,rgba(243,240,238,.5))}
-  @keyframes drift{from{transform:translateY(0)}to{transform:translateY(-38%)}}
-  body.phone[data-screen="menu"] #s-menu .how,body.phone[data-screen="menu"] #s-menu .credits{background:rgba(243,240,238,.82);padding:8px 10px;margin-left:-10px;margin-right:-10px}
-
-  /* remote-control cues: a DVD highlight box on the chosen item, and a button legend */
+  /* DVD-style highlight box on the chosen menu item; it remembers your last choice */
   body.phone .mi{padding:5px 10px;margin:0 -10px;border-radius:2px;transition:background .15s,box-shadow .15s}
   body.phone .mi.hl{background:rgba(226,65,43,.07);box-shadow:0 0 0 2px var(--red),0 0 16px rgba(226,65,43,.35)}
   body.phone .mi.hl .lab{color:var(--red)}
   body.phone .mi.hl .lab::before{width:11px}
-  .remote{display:none}
-  body.phone[data-screen="menu"] .remote{display:flex;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:4;gap:12px;align-items:center;white-space:nowrap;
-    padding:3px 12px;border-radius:3px;background:rgba(12,9,14,.78);font-family:'VT323',monospace;font-size:17px;letter-spacing:.06em;color:var(--osd);text-shadow:0 0 5px rgba(125,255,154,.6);pointer-events:none}
-  body.phone[data-screen="menu"] #s-menu{padding-bottom:56px}
   body.phone #osd{font-size:24px;background:rgba(12,9,14,.55);padding:0 8px;border-radius:3px}
-
-  /* start-up: black screen, a spinning disc and LOADING, then the menu */
-  .intro{display:none}
-  body.phone .intro{display:flex;position:absolute;inset:0;z-index:8;background:#060507;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .5s}
-  body.phone .intro.gone{opacity:0;pointer-events:none}
-  body.phone .intro[hidden]{display:none}
-  .intro .disc{width:120px;height:120px;border-radius:50%;
-    background:radial-gradient(circle,#060507 0 9%,#9a9aa6 9.5% 15%,rgba(0,0,0,0) 15.5%),
-      conic-gradient(from 0deg,#c9c9d6,#8fd3ff,#e9b3ff,#ffe39a,#b7ffcf,#c9c9d6,#8fa0ff,#ffc0d8,#c9c9d6);
-    box-shadow:0 0 30px rgba(140,160,255,.25);animation:spin 1.1s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .intro .ld{font-family:'VT323',monospace;font-size:30px;letter-spacing:.12em;color:var(--osd);text-shadow:0 0 8px rgba(125,255,154,.8)}
-  .intro .ld::after{content:"";animation:dots 1.2s steps(4) infinite}
-  @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-  .intro .skip{font-family:'VT323',monospace;font-size:16px;letter-spacing:.1em;color:rgba(125,255,154,.45)}
-  @media (prefers-reduced-motion:reduce){*{transition:none!important}.noise,.roll,.backdrop .grid,.intro .disc{animation:none}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}.noise,.roll{animation:none}}
 </style>
 </head>
 <body>
@@ -270,7 +234,6 @@
   <img id="bg" src="tv.jpg" alt="">
   <div id="wrap">
     <div id="stage">
-      <div class="backdrop" id="backdrop" aria-hidden="true"><div class="grid"></div></div>
 
       <!-- MAIN MENU -->
       <section class="scr" id="s-menu" aria-label="Main menu">
@@ -390,8 +353,6 @@
         </div>
       </section>
 
-      <div class="remote" aria-hidden="true"><span>▲▼ SELECT</span><span>● ENTER</span><span>↩ MENU</span></div>
-      <div class="intro" id="intro" hidden><div class="disc"></div><div class="ld">LOADING</div><div class="skip">TAP TO SKIP</div></div>
       <div id="osd" role="status" aria-live="polite"></div>
       <div class="warm"></div>
       <div class="mask"></div>
@@ -400,9 +361,9 @@
       <div class="glassph" id="glassph"></div>
       <div class="fx"></div>
     </div>
-    <div class="tvchin" aria-hidden="true"><span class="brand">Movie Night</span><span class="ctl"><span class="led"></span><span class="knob"></span><span class="knob"></span></span></div>
   </div>
   <img id="glass" src="tv.jpg" alt="">
+  <div class="bezel" aria-hidden="true"></div>
 </div>
 
 <script>
@@ -626,34 +587,13 @@ function go(name, opts = {}){
 
 // ---------- phone DVD touches ----------
 const isPhone = () => document.body.classList.contains("phone");
-let backdropKey = "";
-function fillBackdrop(){
-  const posters = films().map(([, m]) => m.poster).filter(p => /^https:\/\//.test(p || ""));
-  const key = posters.join("|");
-  if (key === backdropKey) return;
-  backdropKey = key;
-  const bd = $("#backdrop");
-  bd.classList.toggle("has", posters.length >= 3);
-  if (posters.length < 3) { bd.firstElementChild.innerHTML = ""; return; }
-  const tiles = []; while (tiles.length < 30) tiles.push(...posters);  // repeat to fill a tall, drifting wall
-  bd.firstElementChild.innerHTML = tiles.slice(0, 30).map(p => `<img src="${esc(p)}" alt="" decoding="async" referrerpolicy="no-referrer">`).join("");
-}
 function highlight(el){
   $$("#s-menu .mi.hl").forEach(x => x.classList.remove("hl"));
   if (el) el.classList.add("hl");
 }
 const OSD_FOR = { play: "▶ Play", scenes: "Scene selection", add: "Special features", setup: "Set up", menu: "Menu" };
-function playIntro(){
-  let seen = false;
-  try { seen = sessionStorage.getItem("mn_intro") === "1"; sessionStorage.setItem("mn_intro", "1"); } catch {}
-  if (seen || !isPhone() || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const el = $("#intro"); el.hidden = false;
-  const done = () => { el.classList.add("gone"); setTimeout(() => { el.hidden = true; }, 520); };
-  const t = setTimeout(done, 1900);
-  el.addEventListener("click", () => { clearTimeout(t); done(); }, { once: true });
-}
 function render(){
-  if (screen === "menu") { fillBackdrop(); if (isPhone() && !$("#s-menu .mi.hl")) highlight($("#s-menu .mi")); }
+  if (screen === "menu" && isPhone() && !$("#s-menu .mi.hl")) highlight($("#s-menu .mi"));
   // keep whatever was focused focused after a redraw
   const active = document.activeElement;
   const key = active && active.closest && active.closest("#stage") ? active.dataset.k : null;
@@ -1012,7 +952,6 @@ addEventListener("resize", layout);
 // ---------- start ----------
 layout();
 go(me ? "menu" : "setup");
-playIntro();
 // the DVD highlight follows your finger on the main menu
 $("#s-menu").addEventListener("pointerdown", e => { const m = e.target.closest(".mi"); if (m && isPhone()) highlight(m); });
 refresh();
